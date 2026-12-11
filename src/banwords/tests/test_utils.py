@@ -41,11 +41,8 @@ class TestColorizeLine:
             ("todo at start", ["todo"]),
             ("ends with todo", ["todo"]),
             ("todotodo", ["todo"]),
-            pytest.param(
-                "abc todo",
-                ["ab", "bc", "todo"],
-                marks=pytest.mark.xfail(strict=True, reason="bug #18"),
-            ),
+            ("abc todo", ["ab", "bc", "todo"]),
+            ("abcd", ["abcd", "bc"]),
         ],
     )
     def test_keeps_the_text(self, line, words):
