@@ -1,6 +1,8 @@
 import subprocess
 import sys
 
+import pytest
+
 
 # main.py parses CLI args at import (#25), so run entry() in a subprocess
 def _run(tmp_path, wordslist: list[str]) -> subprocess.CompletedProcess:
@@ -27,3 +29,12 @@ class TestEntry:
     def test_line_numbers_start_at_1(self, tmp_path):
         (tmp_path / "a.txt").write_text("clean\ntodo\n")
         assert " - l.2 - " in _run(tmp_path, ["todo"]).stdout
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_exit_code
+    @pytest.mark.parametrize(
+        ("wordslist", "code"),
+        [(["todo"], 0), ([], 2)],
+    )
+    def test_exit_code(self, tmp_path, wordslist, code):
+        (tmp_path / "a.txt").write_text("clean\n")
+        assert _run(tmp_path, wordslist).returncode == code
