@@ -23,11 +23,11 @@ def _parse_tomfile(path: str) -> dict:
 def get_banwords_conf(args: Namespace) -> BanwordsConf:
     conf = _parse_tomfile(args.conf)
     try:
-        return BanwordsConf(conf=conf["tool"]["banwords"])
+        return BanwordsConf(conf=conf["tool"]["banwords"], args=args)
     except KeyError:
         logger.error(f"banwords's conf not found into {args.conf}")
 
-    return BanwordsConf(conf={"wordslist": None, "exclude": None})
+    return BanwordsConf(conf={}, args=args)
 
 
 # TODO: be better for that func
