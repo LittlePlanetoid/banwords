@@ -74,18 +74,20 @@ def colorize_line(line: str, occurencies: list[str]) -> str:
                 words_found.append((pos, pos + len(occurency)))
     logger.debug(words_found)
 
-    colorized_line: str = ""
     if not words_found:
         logger.debug(f"no occurency found for line: {line}")
         return line
 
-    colorized_line += line[: words_found[0][0]]
-    for pos, (pos_beg, pos_end) in enumerate(words_found):
-        try:
-            colorized_line += f"{Fore.RED}{line[pos_beg:pos_end]}{Style.RESET_ALL}{line[pos_end : words_found[pos + 1][0]]}"
-        except IndexError:
-            colorized_line += (
-                f"{Fore.RED}{line[pos_beg:pos_end]}{Style.RESET_ALL}{line[pos_end:]}"
-            )
-            return colorized_line
-    return colorized_line
+    # merge overlapping matches so no character is printed twice (#18)
+    merged: list[list[int]] = []
+    for beg, end in sorted(words_found):
+        if merged and beg <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([beg, end])
+
+    colorized_line, last = "", 0
+    for beg, end in merged:
+        colorized_line += f"{line[last:beg]}{Fore.RED}{line[beg:end]}{Style.RESET_ALL}"
+        last = end
+    return colorized_line + line[last:]

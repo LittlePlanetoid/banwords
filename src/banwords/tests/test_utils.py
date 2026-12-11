@@ -1,0 +1,104 @@
+from argparse import Namespace
+
+import pytest
+from colorama import Fore, Style
+
+from banwords.dataclasses import BanwordsConf
+from banwords.utils import colorize_line, list_files, read_file
+
+
+def _red(word: str) -> str:
+    return f"{Fore.RED}{word}{Style.RESET_ALL}"
+
+
+def _plain(line: str) -> str:
+    return line.replace(str(Fore.RED), "").replace(str(Style.RESET_ALL), "")
+
+
+def _conf(exclude: list[str]) -> BanwordsConf:
+    return BanwordsConf(
+        conf={"wordslist": ["todo"], "exclude": exclude},
+        args=Namespace(wordslist=None, exclude=None),
+    )
+
+
+class TestColorizeLine:
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_returns_line_unchanged_without_match
+    def test_returns_line_unchanged_without_match(self):
+        assert colorize_line("nothing here\n", ["todo"]) == "nothing here\n"
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_highlights_every_match
+    def test_highlights_every_match(self):
+        line = "a todo, a fixme and a todo\n"
+        assert colorize_line(line, ["todo", "fixme"]) == (
+            f"a {_red('todo')}, a {_red('fixme')} and a {_red('todo')}\n"
+        )
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_keeps_the_text
+    @pytest.mark.parametrize(
+        ("line", "words"),
+        [
+            ("todo at start", ["todo"]),
+            ("ends with todo", ["todo"]),
+            ("todotodo", ["todo"]),
+            ("abc todo", ["ab", "bc", "todo"]),
+            ("abcd", ["abcd", "bc"]),
+        ],
+    )
+    def test_keeps_the_text(self, line, words):
+        assert _plain(colorize_line(line, words)) == line
+
+
+class TestListFiles:
+    @pytest.fixture
+    def tree(self, tmp_path):
+        for path in ["a.py", "sub/b.py", "sub/distance.py", "dist/c.py"]:
+            (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / path).write_text("")
+        return tmp_path
+
+    def _names(self, files: list[str] | None, root) -> set[str]:
+        return {str(f).removeprefix(f"{root}/") for f in files or []}
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_lists_files_recursively
+    def test_lists_files_recursively(self, tree):
+        files = list_files(_conf([]), start_path=str(tree))
+        assert self._names(files, tree) == {
+            "a.py",
+            "sub/b.py",
+            "sub/distance.py",
+            "dist/c.py",
+        }
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_skips_excluded_paths
+    def test_skips_excluded_paths(self, tree):
+        files = list_files(_conf(["sub/b.py"]), start_path=str(tree))
+        assert "sub/b.py" not in self._names(files, tree)
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_exclude_matches_whole_path_parts
+    @pytest.mark.xfail(strict=True, reason="bug #21")
+    def test_exclude_matches_whole_path_parts(self, tree):
+        files = list_files(_conf(["dist"]), start_path=str(tree))
+        assert self._names(files, tree) == {"a.py", "sub/b.py", "sub/distance.py"}
+
+
+class TestReadFile:
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_returns_lines_with_newlines
+    def test_returns_lines_with_newlines(self, tmp_path):
+        file = tmp_path / "f.txt"
+        file.write_text("one\ntwo")
+        assert read_file(str(file)) == ["one\n", "two"]
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_returns_empty_list_for_empty_or_missing_file
+    @pytest.mark.parametrize("create", [True, False])
+    def test_returns_empty_list_for_empty_or_missing_file(self, tmp_path, create):
+        file = tmp_path / "f.txt"
+        if create:
+            file.write_text("")
+        assert read_file(str(file)) == []
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_drops_bytes_that_are_not_utf8
+    def test_drops_bytes_that_are_not_utf8(self, tmp_path):
+        file = tmp_path / "f.bin"
+        file.write_bytes(b"to\xffdo\n")
+        assert read_file(str(file)) == ["todo\n"]
