@@ -28,15 +28,14 @@ def entry() -> None:
         lines = read_file(file)
         if lines:
             for num_line, line in enumerate(lines):
-                for word in toml.wordslist:
-                    if word in line:
-                        found = True
-                        print(
-                            colorize_line(
-                                f"{file} - l.{num_line} - {line}", toml.wordslist
-                            ),
-                            end="",
-                        )
+                if any(word in line for word in toml.wordslist):
+                    found = True
+                    print(
+                        colorize_line(
+                            f"{file} - l.{num_line} - {line}", toml.wordslist
+                        ),
+                        end="",
+                    )
 
     if found:
         sys.exit(1)
