@@ -27,7 +27,7 @@ def entry() -> None:
     for file in files:
         lines = read_file(file)
         if lines:
-            for num_line, line in enumerate(lines):
+            for num_line, line in enumerate(lines, 1):
                 if any(word in line for word in toml.wordslist):
                     found = True
                     print(
