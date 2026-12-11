@@ -29,7 +29,27 @@ uv run banwords  # need to have a TOML conf to word
 
 ## Usage
 
-`uv run banwords --conf <pyproject.toml by default>`
+`uv run banwords [options]`
+
+| option                | usage                                    | default          |
+| :-------------------- | :--------------------------------------- | :--------------- |
+| `-c`, `--conf`        | TOML conf: `pyproject.toml` or `banwords.toml` | `pyproject.toml` |
+| `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
+| `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
+| `-l`, `--loglevel`    | `INFO` or `DEBUG`                        | `INFO`           |
+
+CLI values are merged with the TOML ones: TOML first, then CLI, without duplicates.
+Example: `uv run banwords -wl todo fixme -ex .venv dist`
+
+Each matching line is printed once as `<file> - l.<line number> - <line>`, words in red.
+
+Exit codes:
+
+| code | meaning                                    |
+| :--: | :----------------------------------------- |
+| 0    | no banned word found                       |
+| 1    | at least one banned word found             |
+| 2    | wordslist is empty (in TOML and CLI)       |
 
 ### TOML conf
 
@@ -38,7 +58,9 @@ setup banwords with a TOML's conf. You need to mark banwords part using `[tool.b
 | marker    | usage                                              | example                                                 |
 | :-------- | :------------------------------------------------: | ------------------------------------------------------: |
 | wordslist | words to find and match                            | wordslist = ["word1", "word2"]                          |
-| exclude   | file is skipped if exclude occurency in its path   | exclude = [".venv", ".git", "\_\_pycache__", "uv.lock"] |
+| exclude   | skip paths matching whole folder or file names     | exclude = [".venv", ".git", "\_\_pycache__", "uv.lock"] |
+
+`exclude` matches whole names: `dist` skips `dist/` but not `distance.py`, and `.git` does not skip `.github/`.
 
 ## Dev
 

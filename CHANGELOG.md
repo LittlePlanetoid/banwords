@@ -1,3 +1,30 @@
+## [0.2.0] - 2026-12-11
+
+### 🚀 Features
+
+- Add CLI args (`-wl`, `-ex`, `-l`) and merge them with TOML args (#16)
+
+### 🐛 Bug Fixes
+
+- Highlighting no longer repeats text when matches overlap (#18, #32)
+- Print a matching line once, not once per word (#19, #34)
+- Number lines from 1 (#20, #35)
+- `exclude` matches whole folder or file names and skips excluded dirs (#21, #33)
+- **Breaking:** exit 2 when the wordslist is empty, instead of 0 (#22, #36)
+
+### 📚 Documentation
+
+- Document CLI options, exit codes and exclude matching (#27)
+
+### 🧪 Testing
+
+- Group CLI tests into classes, cover `colorize_line`, `list_files` and `read_file` (#30)
+
+### ⚙️ Miscellaneous Tasks
+
+- Remove deactivated pytest marker (#29)
+- Bump version to 0.2.0 (#27)
+
 ## [0.0.2] - 2026-07-25
 
 ### 🐛 Bug Fixes
