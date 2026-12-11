@@ -13,6 +13,9 @@ logger.debug(f"CLI: {args.__dict__}")
 def entry() -> None:
     toml = get_banwords_conf(args)
     logger.debug(f"banwords conf: {toml.__dict__}")
+    if not toml.wordslist:
+        # nothing to search for is a config error, not a clean run
+        sys.exit(2)
     files = list_files(toml)
 
     if not files:
