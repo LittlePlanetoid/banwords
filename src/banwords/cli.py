@@ -35,7 +35,7 @@ def cli_args() -> ArgumentParser:
         "-ex",
         "--exclude",
         nargs="*",
-        help="exclude by occurency in PathFile",
+        help="paths to skip, matched on whole folder or file names",
     )
 
     return parser
