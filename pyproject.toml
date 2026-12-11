@@ -5,9 +5,7 @@ description = "Python tool. Scans project and alerts by words-list"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "argparse>=1.4.0",
     "colorama>=0.4.6",
-    "logging>=0.4.9.6",
 ]
 
 [build-system]
