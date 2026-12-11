@@ -79,10 +79,25 @@ class TestListFiles:
         assert "sub/b.py" not in self._names(files, tree)
 
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_exclude_matches_whole_path_parts
-    @pytest.mark.xfail(strict=True, reason="bug #21")
-    def test_exclude_matches_whole_path_parts(self, tree):
-        files = list_files(_conf(["dist"]), start_path=str(tree))
-        assert self._names(files, tree) == {"a.py", "sub/b.py", "sub/distance.py"}
+    @pytest.mark.parametrize(
+        ("exclude", "expected"),
+        [
+            ("dist", {"a.py", "sub/b.py", "sub/distance.py"}),
+            ("sub", {"a.py", "dist/c.py"}),
+            ("", {"a.py", "sub/b.py", "sub/distance.py", "dist/c.py"}),
+        ],
+    )
+    def test_exclude_matches_whole_path_parts(self, tree, exclude, expected):
+        files = list_files(_conf([exclude]), start_path=str(tree))
+        assert self._names(files, tree) == expected
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_dot_git_does_not_exclude_dot_github
+    def test_dot_git_does_not_exclude_dot_github(self, tmp_path):
+        for path in [".git/HEAD", ".github/ci.yml", ".gitignore"]:
+            (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / path).write_text("")
+        files = list_files(_conf([".git"]), start_path=str(tmp_path))
+        assert self._names(files, tmp_path) == {".github/ci.yml", ".gitignore"}
 
 
 class TestReadFile:

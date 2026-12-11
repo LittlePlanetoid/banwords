@@ -3,6 +3,7 @@ from banwords.dataclasses import BanwordsConf
 
 import tomllib
 import os
+from pathlib import PurePath
 
 from typing import Optional
 from argparse import Namespace
@@ -30,21 +31,38 @@ def get_banwords_conf(args: Namespace) -> BanwordsConf:
     return BanwordsConf(conf={}, args=args)
 
 
-# TODO: be better for that func
+def _is_excluded(path: str, excludes: list[str]) -> bool:
+    """True if an exclude's whole path parts appear in path: `dist` skips
+    `dist/c.py` but not `distance.py` (#21)."""
+    parts = PurePath(path).parts
+    for exclude in excludes:
+        ex = PurePath(exclude).parts
+        # empty exclude has no parts and would match every path
+        if ex and any(
+            parts[i : i + len(ex)] == ex for i in range(len(parts) - len(ex) + 1)
+        ):
+            return True
+    return False
+
+
 def list_files(
     banwords_conf: BanwordsConf, start_path: str = "."
 ) -> Optional[list[str]]:
     files_list: list[str] = []
-    for root, _, files in os.walk(start_path):
+    for root, dirs, files in os.walk(start_path):
+        rel_root = os.path.relpath(root, start_path)
+        # prune excluded dirs so os.walk never enters them
+        dirs[:] = [
+            d
+            for d in dirs
+            if not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
+        ]
         for file in files:
+            if _is_excluded(os.path.join(rel_root, file), banwords_conf.exclude):
+                continue
             full_path = os.path.join(root, file)
-            exclude_found = False
-            for exclude in banwords_conf.exclude:
-                if exclude in full_path:
-                    exclude_found = True
-            if not exclude_found:
-                logger.debug(f"found {full_path}")
-                files_list.append(full_path)
+            logger.debug(f"found {full_path}")
+            files_list.append(full_path)
 
     logger.debug(f"{len(files_list)} files found")
     return files_list
