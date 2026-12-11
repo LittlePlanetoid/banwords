@@ -16,6 +16,13 @@ def _run(tmp_path, wordslist: list[str]) -> subprocess.CompletedProcess:
 
 
 class TestEntry:
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_prints_matching_line_once
+    def test_prints_matching_line_once(self, tmp_path):
+        (tmp_path / "a.txt").write_text("clean\nabc todo\n")
+        result = _run(tmp_path, ["ab", "bc", "todo"])
+        assert result.returncode == 1
+        assert len(result.stdout.splitlines()) == 1
+
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_line_numbers_start_at_1
     def test_line_numbers_start_at_1(self, tmp_path):
         (tmp_path / "a.txt").write_text("clean\ntodo\n")
