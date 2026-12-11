@@ -1,16 +1,21 @@
-from banwords import logger
-
+from argparse import Namespace
 from dataclasses import dataclass
+
+from banwords import logger
 
 
 @dataclass
 class BanwordsConf:
-    def __init__(self, conf: dict):
+    def __init__(self, conf: dict, args: Namespace):
+        # dict.fromkeys: TOML first, then new CLI items, no duplicates, order kept
+        self.wordslist: list[str] = list(
+            dict.fromkeys(conf.get("wordslist", []) + (args.wordslist or []))
+        )
+        if not self.wordslist:
+            logger.error("wordslist not found into conf file nor CLI")
 
-        self.wordslist: list[str] = conf.get("wordslist", [])
-        if len(self.wordslist) == 0:
-            logger.error("wordslist not found into conf file")
-
-        self.exclude: list[str] = conf.get("exclude", [])
-        if len(self.exclude) == 0:
-            logger.warning("no exclude found into conf file")
+        self.exclude: list[str] = list(
+            dict.fromkeys(conf.get("exclude", []) + (args.exclude or []))
+        )
+        if not self.exclude:
+            logger.warning("no exclude found into conf file nor CLI")
