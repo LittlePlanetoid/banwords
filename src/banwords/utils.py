@@ -3,6 +3,7 @@ from banwords.dataclasses import BanwordsConf
 
 import tomllib
 import os
+from pathlib import PurePath
 
 from typing import Optional
 from argparse import Namespace
@@ -30,21 +31,38 @@ def get_banwords_conf(args: Namespace) -> BanwordsConf:
     return BanwordsConf(conf={}, args=args)
 
 
-# TODO: be better for that func
+def _is_excluded(path: str, excludes: list[str]) -> bool:
+    """True if an exclude's whole path parts appear in path: `dist` skips
+    `dist/c.py` but not `distance.py` (#21)."""
+    parts = PurePath(path).parts
+    for exclude in excludes:
+        ex = PurePath(exclude).parts
+        # empty exclude has no parts and would match every path
+        if ex and any(
+            parts[i : i + len(ex)] == ex for i in range(len(parts) - len(ex) + 1)
+        ):
+            return True
+    return False
+
+
 def list_files(
     banwords_conf: BanwordsConf, start_path: str = "."
 ) -> Optional[list[str]]:
     files_list: list[str] = []
-    for root, _, files in os.walk(start_path):
+    for root, dirs, files in os.walk(start_path):
+        rel_root = os.path.relpath(root, start_path)
+        # prune excluded dirs so os.walk never enters them
+        dirs[:] = [
+            d
+            for d in dirs
+            if not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
+        ]
         for file in files:
+            if _is_excluded(os.path.join(rel_root, file), banwords_conf.exclude):
+                continue
             full_path = os.path.join(root, file)
-            exclude_found = False
-            for exclude in banwords_conf.exclude:
-                if exclude in full_path:
-                    exclude_found = True
-            if not exclude_found:
-                logger.debug(f"found {full_path}")
-                files_list.append(full_path)
+            logger.debug(f"found {full_path}")
+            files_list.append(full_path)
 
     logger.debug(f"{len(files_list)} files found")
     return files_list
@@ -74,18 +92,20 @@ def colorize_line(line: str, occurencies: list[str]) -> str:
                 words_found.append((pos, pos + len(occurency)))
     logger.debug(words_found)
 
-    colorized_line: str = ""
     if not words_found:
         logger.debug(f"no occurency found for line: {line}")
         return line
 
-    colorized_line += line[: words_found[0][0]]
-    for pos, (pos_beg, pos_end) in enumerate(words_found):
-        try:
-            colorized_line += f"{Fore.RED}{line[pos_beg:pos_end]}{Style.RESET_ALL}{line[pos_end : words_found[pos + 1][0]]}"
-        except IndexError:
-            colorized_line += (
-                f"{Fore.RED}{line[pos_beg:pos_end]}{Style.RESET_ALL}{line[pos_end:]}"
-            )
-            return colorized_line
-    return colorized_line
+    # merge overlapping matches so no character is printed twice (#18)
+    merged: list[list[int]] = []
+    for beg, end in sorted(words_found):
+        if merged and beg <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([beg, end])
+
+    colorized_line, last = "", 0
+    for beg, end in merged:
+        colorized_line += f"{line[last:beg]}{Fore.RED}{line[beg:end]}{Style.RESET_ALL}"
+        last = end
+    return colorized_line + line[last:]
