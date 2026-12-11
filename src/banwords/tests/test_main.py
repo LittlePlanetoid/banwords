@@ -22,3 +22,8 @@ class TestEntry:
         result = _run(tmp_path, ["ab", "bc", "todo"])
         assert result.returncode == 1
         assert len(result.stdout.splitlines()) == 1
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_line_numbers_start_at_1
+    def test_line_numbers_start_at_1(self, tmp_path):
+        (tmp_path / "a.txt").write_text("clean\ntodo\n")
+        assert " - l.2 - " in _run(tmp_path, ["todo"]).stdout
