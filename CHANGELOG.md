@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### ⚙️ Miscellaneous Tasks
+
+- Publish to PyPI with trusted publishing when a `v*` tag is pushed, checking the tag matches the version (#46)
+
 ## [0.3.0] - 2026-12-12
 
 ### 🚀 Features

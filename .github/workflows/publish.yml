@@ -1,0 +1,34 @@
+name: Publish
+
+on:
+    push:
+        tags: "v*"
+
+jobs:
+    pypi:
+        runs-on: ubuntu-latest
+        environment: pypi
+        permissions:
+            # OIDC token for PyPI trusted publishing: no stored secret
+            id-token: write
+            contents: read
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+
+            - name: Check tag matches version
+              run: |
+                  version="$(uv version --short)"
+                  if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+                      echo "tag $GITHUB_REF_NAME does not match pyproject version $version"
+                      exit 1
+                  fi
+
+            - name: Build
+              run: uv build
+
+            - name: Publish
+              run: uv publish
