@@ -17,5 +17,7 @@ class BanwordsConf:
         self.exclude: list[str] = list(
             dict.fromkeys(conf.get("exclude", []) + (args.exclude or []))
         )
+        self.gitignore: bool = args.gitignore or conf.get("gitignore", False)
+
         if not self.exclude:
             logger.warning("no exclude found into conf file nor CLI")

@@ -36,6 +36,7 @@ uv run banwords  # need to have a TOML conf to word
 | `-c`, `--conf`        | TOML conf path, must exist               | see below        |
 | `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
 | `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
+| `-gi`, `--gitignore`  | list files with git, skip what `.gitignore` ignores | off     |
 | `-l`, `--loglevel`    | `INFO` or `DEBUG`                        | `INFO`           |
 
 Without `--conf`, banwords reads `pyproject.toml` if it has `[tool.banwords]`, else `banwords.toml`.
@@ -62,6 +63,10 @@ setup banwords with a TOML's conf. You need to mark banwords part using `[tool.b
 | :-------- | :------------------------------------------------: | ------------------------------------------------------: |
 | wordslist | words to find and match                            | wordslist = ["word1", "word2"]                          |
 | exclude   | skip paths matching whole folder or file names     | exclude = [".venv", ".git", "\_\_pycache__", "uv.lock"] |
+| gitignore | list files with git, skip what `.gitignore` ignores | gitignore = true                                       |
+
+Binary files (a NUL byte in their first 8000 bytes, like git) are always skipped.
+With `gitignore`, `exclude` still applies; outside a git repo banwords warns and walks all files.
 
 `exclude` matches whole names: `dist` skips `dist/` but not `distance.py`, and `.git` does not skip `.github/`.
 
