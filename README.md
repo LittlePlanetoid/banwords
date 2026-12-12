@@ -100,3 +100,11 @@ uv run pre-commit run --all-files
 # usage on committed changes
 uv run pre-commit run
 ```
+
+### Release
+
+Bump `version` in `pyproject.toml`, then publish a GitHub release whose tag is `vX.Y.Z`, matching it:
+the `publish.yml` workflow builds and publishes to PyPI, and fails if the release tag and version differ.
+
+One-time setup, by a maintainer: in the PyPI project settings, add a trusted publisher
+with repository `LittlePlanetoid/banwords`, workflow `publish.yml` and environment `pypi`.

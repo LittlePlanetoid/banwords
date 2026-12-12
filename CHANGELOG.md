@@ -8,6 +8,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - The repo's own `exclude` no longer lists `.git` (#49)
+- Publish to PyPI with trusted publishing when a GitHub release is published, checking its `vX.Y.Z` tag matches the version (#46)
 
 ## [0.3.0] - 2026-12-12
 
