@@ -9,6 +9,10 @@
 
 - Add pre-commit as a dev dependency, so `uv run pre-commit install` works (#26)
 
+### 🚜 Refactor
+
+- Parse CLI args in `entry()`, not at import, so `banwords.main` can be imported (#25)
+
 ## [0.2.0] - 2026-12-11
 
 ### 🚀 Features
