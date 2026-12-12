@@ -1,3 +1,15 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- Usable as a pre-commit hook (`.pre-commit-hooks.yaml`, id `banwords`) (#45)
+- Files and folders to scan as positional args, `.` when none (#45)
+
+### 🐛 Bug Fixes
+
+- A given path that does not exist exits 2 (#45)
+- `exclude` matches paths relative to where banwords runs, so a multi-part exclude like `src/legacy` still applies when a folder or absolute path is given (#45)
+
 ## [0.3.0] - 2026-12-12
 
 ### 🚀 Features

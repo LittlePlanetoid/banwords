@@ -39,6 +39,14 @@ class TestCliArgs:
         assert loglevel[1] in log_levels
         assert parsed_args.loglevel == loglevel[1]
 
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestCliArgs::test_paths
+    @mark.parametrize(
+        ("cli", "expected"),
+        [([], ["."]), (["a.py", "src/"], ["a.py", "src/"])],
+    )
+    def test_paths(self, cli, expected) -> None:
+        assert _parsed_conf(cli).paths == expected
+
 
 @mark.cli
 class TestGetBanwordsConf:

@@ -75,9 +75,12 @@ def _git_files(start_path: str) -> Optional[list[str]]:
     return [f for f in out.split("\0") if f]
 
 
-def list_files(
-    banwords_conf: BanwordsConf, start_path: str = "."
-) -> Optional[list[str]]:
+def list_files(banwords_conf: BanwordsConf, start_path: str = ".") -> list[str]:
+    if os.path.isfile(start_path):
+        # a file named explicitly (e.g. by pre-commit) is scanned unless excluded;
+        # excludes match paths relative to the cwd
+        excluded = _is_excluded(os.path.relpath(start_path), banwords_conf.exclude)
+        return [] if excluded else [start_path]
     if banwords_conf.gitignore:
         git_files = _git_files(start_path)
         if git_files is None:
@@ -87,13 +90,17 @@ def list_files(
             return [
                 os.path.join(start_path, f)
                 for f in git_files
-                if not _is_excluded(f, banwords_conf.exclude)
+                # excludes match paths relative to the cwd, not to start_path
+                if not _is_excluded(
+                    os.path.relpath(os.path.join(start_path, f)), banwords_conf.exclude
+                )
                 and os.path.isfile(os.path.join(start_path, f))
             ]
 
     files_list: list[str] = []
     for root, dirs, files in os.walk(start_path):
-        rel_root = os.path.relpath(root, start_path)
+        # excludes match paths relative to the cwd, not to start_path
+        rel_root = os.path.relpath(root)
         # prune excluded dirs so os.walk never enters them
         dirs[:] = [
             d

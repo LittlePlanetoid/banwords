@@ -5,12 +5,18 @@ import pytest
 
 
 # a subprocess gives entry() its own argv, cwd and exit code
-def _run(tmp_path, wordslist: list[str]) -> subprocess.CompletedProcess:
+def _run(
+    tmp_path,
+    wordslist: list[str],
+    args: tuple[str, ...] = (),
+    exclude: tuple[str, ...] = (),
+) -> subprocess.CompletedProcess:
     (tmp_path / "pyproject.toml").write_text(
-        f'[tool.banwords]\nwordslist = {wordslist}\nexclude = ["pyproject.toml"]\n'
+        f"[tool.banwords]\nwordslist = {wordslist}\n"
+        f"exclude = {['pyproject.toml', *exclude]}\n"
     )
     return subprocess.run(
-        [sys.executable, "-c", "from banwords.main import entry; entry()"],
+        [sys.executable, "-c", "from banwords.main import entry; entry()", *args],
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -43,3 +49,30 @@ class TestEntry:
     def test_exit_code(self, tmp_path, wordslist, code):
         (tmp_path / "a.txt").write_text("clean\n")
         assert _run(tmp_path, wordslist).returncode == code
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_missing_path_exits_2
+    def test_missing_path_exits_2(self, tmp_path):
+        (tmp_path / "a.txt").write_text("clean\n")
+        assert _run(tmp_path, ["todo"], ("a.txt", "nope.txt")).returncode == 2
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_scans_only_given_paths
+    @pytest.mark.parametrize(
+        ("path", "expected"), [("a.txt", "a.txt"), ("sub", "sub/b.txt")]
+    )
+    def test_scans_only_given_paths(self, tmp_path, path, expected):
+        (tmp_path / "sub").mkdir()
+        for name in ["a.txt", "sub/b.txt"]:
+            (tmp_path / name).write_text("todo\n")
+        out = _run(tmp_path, ["todo"], (path,)).stdout.splitlines()
+        assert [line.split(" - ")[0] for line in out] == [expected]
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_exclude_matches_from_cwd
+    @pytest.mark.parametrize("gitignore", [False, True])
+    def test_exclude_matches_from_cwd(self, tmp_path, gitignore):
+        if gitignore:
+            subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        (tmp_path / "sub").mkdir()
+        (tmp_path / "sub" / "b.txt").write_text("todo\n")
+        args = ("sub", "-gi") if gitignore else ("sub",)
+        result = _run(tmp_path, ["todo"], args, exclude=("sub/b.txt",))
+        assert (result.returncode, result.stdout) == (0, "")

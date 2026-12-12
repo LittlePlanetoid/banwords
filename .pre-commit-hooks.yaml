@@ -1,0 +1,5 @@
+- id: banwords
+  name: banwords
+  description: Find banned words in the files to commit
+  entry: banwords
+  language: python
