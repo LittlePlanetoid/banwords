@@ -2,6 +2,8 @@
 
 ### 🚀 Features
 
+- `--conf` accepts any path; without it, read `pyproject.toml` with `[tool.banwords]`, else `banwords.toml` (#4)
+- A missing `--conf` file exits 2 with a clear message instead of a traceback (#4)
 - Skip binary files (#24)
 - `--gitignore` / `gitignore = true`: list files with git, skipping what `.gitignore` ignores (#24)
 

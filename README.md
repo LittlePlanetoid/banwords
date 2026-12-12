@@ -33,11 +33,14 @@ uv run banwords  # need to have a TOML conf to word
 
 | option                | usage                                    | default          |
 | :-------------------- | :--------------------------------------- | :--------------- |
-| `-c`, `--conf`        | TOML conf: `pyproject.toml` or `banwords.toml` | `pyproject.toml` |
+| `-c`, `--conf`        | TOML conf path, must exist               | see below        |
 | `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
 | `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
 | `-gi`, `--gitignore`  | list files with git, skip what `.gitignore` ignores | off     |
 | `-l`, `--loglevel`    | `INFO` or `DEBUG`                        | `INFO`           |
+
+Without `--conf`, banwords reads `pyproject.toml` if it has `[tool.banwords]`, else `banwords.toml`.
+With no conf at all, `-wl` alone is enough.
 
 CLI values are merged with the TOML ones: TOML first, then CLI, without duplicates.
 Example: `uv run banwords -wl todo fixme -ex .venv dist`
