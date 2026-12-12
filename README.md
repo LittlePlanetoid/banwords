@@ -66,11 +66,11 @@ setup banwords with a TOML's conf. You need to mark banwords part using `[tool.b
 | wordslist | words to find and match                            | wordslist = ["word1", "word2"]                          |
 | exclude   | skip paths matching whole folder or file names     | exclude = [".venv", ".git", "\_\_pycache__", "uv.lock"] |
 | gitignore | list files with git, skip what `.gitignore` ignores | gitignore = true                                       |
+| whole_word | match whole words only                            | whole_word = true                                       |
+| ignore_case | match whatever the case                          | ignore_case = true                                      |
 
 Binary files (a NUL byte in their first 8000 bytes, like git) are always skipped.
 With `gitignore`, `exclude` still applies; outside a git repo banwords warns and walks all files.
-| whole_word | match whole words only                            | whole_word = true                                       |
-| ignore_case | match whatever the case                          | ignore_case = true                                      |
 
 `exclude` matches whole names: `dist` skips `dist/` but not `distance.py`, and `.git` does not skip `.github/`.
 
