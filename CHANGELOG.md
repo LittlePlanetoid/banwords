@@ -5,6 +5,16 @@
 - `.git/` folders are always skipped, at any depth (#49)
 - A line containing `banwords: ignore` is skipped, whatever comment syntax surrounds it (#48)
 
+### 🐛 Bug Fixes
+
+- A match in the file name is no longer highlighted (#50)
+- `read_file` errors are logged to stderr instead of printed to stdout (#50)
+- Importing `banwords` no longer configures the root logger: `logging.basicConfig` moved into `entry()` (#50)
+
+### 🚜 Refactor
+
+- Drop the unused `@dataclass`, a stale TODO and a redundant `if lines:`; type `list_files` as `list[str]` (#50)
+
 ### ⚙️ Miscellaneous Tasks
 
 - The repo's own `exclude` no longer lists `.git` (#49)

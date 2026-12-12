@@ -1,10 +1,8 @@
 from argparse import Namespace
-from dataclasses import dataclass
 
 from banwords import logger
 
 
-@dataclass
 class BanwordsConf:
     def __init__(self, conf: dict, args: Namespace):
         # dict.fromkeys: TOML first, then new CLI items, no duplicates, order kept

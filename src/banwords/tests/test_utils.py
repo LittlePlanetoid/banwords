@@ -171,3 +171,9 @@ class TestReadFile:
         file = tmp_path / "f.bin"
         file.write_bytes(b"to\xffdo\n")
         assert read_file(str(file)) == ["todo\n"]
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_missing_file_keeps_stdout_clean
+    def test_missing_file_keeps_stdout_clean(self, tmp_path, capsys):
+        # stdout carries only matches; errors go to the logger (stderr)
+        assert read_file(str(tmp_path / "missing.txt")) == []
+        assert capsys.readouterr().out == ""

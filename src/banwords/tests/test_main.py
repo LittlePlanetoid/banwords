@@ -2,6 +2,7 @@ import subprocess
 import sys
 
 import pytest
+from colorama import Fore, Style
 
 
 # a subprocess gives entry() its own argv, cwd and exit code
@@ -43,6 +44,19 @@ class TestEntry:
     def test_exit_code(self, tmp_path, wordslist, code):
         (tmp_path / "a.txt").write_text("clean\n")
         assert _run(tmp_path, wordslist).returncode == code
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_path_is_not_colorized
+    def test_path_is_not_colorized(self, tmp_path, monkeypatch, capsys):
+        # in-process: colorama strips colours from a subprocess's non-tty stdout
+        from banwords.main import entry
+
+        (tmp_path / "todo.txt").write_text("todo\n")
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(sys, "argv", ["banwords", "-wl", "todo"])
+        with pytest.raises(SystemExit):
+            entry()
+        out = capsys.readouterr().out
+        assert out == f"./todo.txt - l.1 - {Fore.RED}todo{Style.RESET_ALL}\n"
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_skips_line_with_ignore_marker
     def test_skips_line_with_ignore_marker(self, tmp_path):
