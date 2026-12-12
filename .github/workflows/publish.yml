@@ -1,8 +1,8 @@
 name: Publish
 
 on:
-    push:
-        tags: "v*"
+    release:
+        types: [published]
 
 jobs:
     pypi:
@@ -19,11 +19,11 @@ jobs:
             - name: Install UV
               uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
 
-            - name: Check tag matches version
+            - name: Check release tag matches version
               run: |
                   version="$(uv version --short)"
                   if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-                      echo "tag $GITHUB_REF_NAME does not match pyproject version $version"
+                      echo "release tag $GITHUB_REF_NAME does not match pyproject version $version"
                       exit 1
                   fi
 
