@@ -38,6 +38,12 @@ def cli_args() -> ArgumentParser:
     )
 
     parser.add_argument(
+        "-gi",
+        "--gitignore",
+        action="store_true",
+        help="list files with git, skipping what .gitignore ignores",
+    )
+    parser.add_argument(
         "-w",
         "--whole-word",
         action="store_true",

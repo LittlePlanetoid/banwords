@@ -17,6 +17,7 @@ class BanwordsConf:
         self.exclude: list[str] = list(
             dict.fromkeys(conf.get("exclude", []) + (args.exclude or []))
         )
+        self.gitignore: bool = args.gitignore or conf.get("gitignore", False)
         self.whole_word: bool = args.whole_word or conf.get("whole_word", False)
         self.ignore_case: bool = args.ignore_case or conf.get("ignore_case", False)
 

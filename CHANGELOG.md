@@ -4,7 +4,17 @@
 
 - `--conf` accepts any path; without it, read `pyproject.toml` with `[tool.banwords]`, else `banwords.toml` (#4)
 - A missing `--conf` file exits 2 with a clear message instead of a traceback (#4)
+- Skip binary files (#24)
+- `--gitignore` / `gitignore = true`: list files with git, skipping what `.gitignore` ignores (#24)
 - `-w/--whole-word` and `-i/--ignore-case`, or `whole_word` / `ignore_case` in TOML (#23)
+
+### ⚙️ Miscellaneous Tasks
+
+- Add pre-commit as a dev dependency, so `uv run pre-commit install` works (#26)
+
+### 🚜 Refactor
+
+- Parse CLI args in `entry()`, not at import, so `banwords.main` can be imported (#25)
 
 ## [0.2.0] - 2026-12-11
 

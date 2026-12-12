@@ -4,7 +4,7 @@ import sys
 import pytest
 
 
-# main.py parses CLI args at import (#25), so run entry() in a subprocess
+# a subprocess gives entry() its own argv, cwd and exit code
 def _run(tmp_path, wordslist: list[str]) -> subprocess.CompletedProcess:
     (tmp_path / "pyproject.toml").write_text(
         f'[tool.banwords]\nwordslist = {wordslist}\nexclude = ["pyproject.toml"]\n'
@@ -18,6 +18,11 @@ def _run(tmp_path, wordslist: list[str]) -> subprocess.CompletedProcess:
 
 
 class TestEntry:
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_import_does_not_parse_argv
+    def test_import_does_not_parse_argv(self):
+        # pytest's own argv would make argparse exit if parsed at import (#25)
+        import banwords.main  # noqa: F401
+
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_prints_matching_line_once
     def test_prints_matching_line_once(self, tmp_path):
         (tmp_path / "a.txt").write_text("clean\nabc todo\n")
