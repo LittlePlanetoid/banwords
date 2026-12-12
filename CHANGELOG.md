@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- Skip binary files (#24)
+- `--gitignore` / `gitignore = true`: list files with git, skipping what `.gitignore` ignores (#24)
+
 ## [0.2.0] - 2026-12-11
 
 ### 🚀 Features
