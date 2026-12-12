@@ -5,7 +5,7 @@ import pytest
 from colorama import Fore, Style
 
 from banwords.dataclasses import BanwordsConf
-from banwords.utils import colorize_line, list_files, read_file
+from banwords.utils import colorize_line, list_files, read_file, words_pattern
 
 
 def _red(word: str) -> str:
@@ -19,19 +19,27 @@ def _plain(line: str) -> str:
 def _conf(exclude: list[str], gitignore: bool = False) -> BanwordsConf:
     return BanwordsConf(
         conf={"wordslist": ["todo"], "exclude": exclude, "gitignore": gitignore},
-        args=Namespace(wordslist=None, exclude=None, gitignore=False),
+        args=Namespace(
+            wordslist=None,
+            exclude=None,
+            gitignore=False,
+            whole_word=False,
+            ignore_case=False,
+        ),
     )
 
 
 class TestColorizeLine:
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_returns_line_unchanged_without_match
     def test_returns_line_unchanged_without_match(self):
-        assert colorize_line("nothing here\n", ["todo"]) == "nothing here\n"
+        assert (
+            colorize_line("nothing here\n", words_pattern(["todo"])) == "nothing here\n"
+        )
 
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_highlights_every_match
     def test_highlights_every_match(self):
         line = "a todo, a fixme and a todo\n"
-        assert colorize_line(line, ["todo", "fixme"]) == (
+        assert colorize_line(line, words_pattern(["todo", "fixme"])) == (
             f"a {_red('todo')}, a {_red('fixme')} and a {_red('todo')}\n"
         )
 
@@ -47,7 +55,26 @@ class TestColorizeLine:
         ],
     )
     def test_keeps_the_text(self, line, words):
-        assert _plain(colorize_line(line, words)) == line
+        assert _plain(colorize_line(line, words_pattern(words))) == line
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_options
+    @pytest.mark.parametrize(
+        ("line", "options", "expected"),
+        [
+            ("banwords ban", {}, f"{_red('ban')}words {_red('ban')}"),
+            ("banwords ban", {"whole_word": True}, f"banwords {_red('ban')}"),
+            ("x #ban", {"whole_word": True}, f"x {_red('#ban')}"),
+            ("BAN Ban", {}, "BAN Ban"),
+            ("BAN Ban", {"ignore_case": True}, f"{_red('BAN')} {_red('Ban')}"),
+        ],
+    )
+    def test_options(self, line, options, expected):
+        words = ["#ban"] if "#" in line else ["ban"]
+        assert colorize_line(line, words_pattern(words, **options)) == expected
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestColorizeLine::test_empty_word_matches_nothing
+    def test_empty_word_matches_nothing(self):
+        assert words_pattern([""]).search("anything") is None
 
 
 class TestListFiles:

@@ -18,6 +18,8 @@ class BanwordsConf:
             dict.fromkeys(conf.get("exclude", []) + (args.exclude or []))
         )
         self.gitignore: bool = args.gitignore or conf.get("gitignore", False)
+        self.whole_word: bool = args.whole_word or conf.get("whole_word", False)
+        self.ignore_case: bool = args.ignore_case or conf.get("ignore_case", False)
 
         if not self.exclude:
             logger.warning("no exclude found into conf file nor CLI")

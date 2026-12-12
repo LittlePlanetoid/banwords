@@ -43,5 +43,17 @@ def cli_args() -> ArgumentParser:
         action="store_true",
         help="list files with git, skipping what .gitignore ignores",
     )
+    parser.add_argument(
+        "-w",
+        "--whole-word",
+        action="store_true",
+        help="match whole words only: ban does not match banwords",
+    )
+    parser.add_argument(
+        "-i",
+        "--ignore-case",
+        action="store_true",
+        help="match words whatever their case",
+    )
 
     return parser

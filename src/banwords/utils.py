@@ -3,6 +3,7 @@ from banwords.dataclasses import BanwordsConf
 
 import tomllib
 import os
+import re
 import subprocess
 import sys
 from pathlib import PurePath
@@ -135,12 +136,24 @@ def read_file(file: str) -> list[str]:
         return []
 
 
-def colorize_line(line: str, occurencies: list[str]) -> str:
-    words_found: list = []
-    for pos, car in enumerate(line):
-        for occurency in occurencies:
-            if car == occurency[0] and line[pos : pos + len(occurency)] == occurency:
-                words_found.append((pos, pos + len(occurency)))
+def words_pattern(
+    words: list[str], whole_word: bool = False, ignore_case: bool = False
+) -> re.Pattern:
+    """One regex for all words; group 1 is a match, found at every position."""
+    # longest first, so at one position the longest word wins
+    alts = "|".join(
+        re.escape(w) for w in sorted({w for w in words if w}, key=len, reverse=True)
+    )
+    if whole_word:
+        # \w-boundaries, unlike \b, also work for words like "#todo"
+        alts = rf"(?<!\w)(?:{alts})(?!\w)"
+    # lookahead: zero-width, so overlapping matches (ab, bc in abc) are all found
+    # (?!) never matches: no non-empty word means no match
+    return re.compile(f"(?=({alts or '(?!)'}))", re.IGNORECASE if ignore_case else 0)
+
+
+def colorize_line(line: str, pattern: re.Pattern) -> str:
+    words_found = [(m.start(1), m.end(1)) for m in pattern.finditer(line)]
     logger.debug(words_found)
 
     if not words_found:
