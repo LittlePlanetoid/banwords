@@ -138,10 +138,10 @@ def read_file(file: str) -> list[str]:
                 logger.warning(f"{file} is empty")
         return lines
     except FileNotFoundError:
-        print(f"Error: File not found at {file}")
+        logger.error(f"file not found at {file}")
         return []
     except Exception as e:
-        print(f"An unexpected error occurred while reading the file: {e}")
+        logger.error(f"unexpected error while reading {file}: {e}")
         return []
 
 

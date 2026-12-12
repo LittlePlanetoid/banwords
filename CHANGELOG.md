@@ -10,6 +10,13 @@
 ### 🐛 Bug Fixes
 
 - `exclude` matches paths relative to where banwords runs, so a multi-part exclude like `src/legacy` still applies when a folder or absolute path is given (#45)
+- A match in the file name is no longer highlighted (#50)
+- `read_file` errors are logged to stderr instead of printed to stdout (#50)
+- Importing `banwords` no longer configures the root logger: `logging.basicConfig` moved into `entry()` (#50)
+
+### 🚜 Refactor
+
+- Drop the unused `@dataclass`, a stale TODO and a redundant `if lines:`; type `list_files` as `list[str]` (#50)
 
 ### ⚙️ Miscellaneous Tasks
 
