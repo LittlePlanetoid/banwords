@@ -1,4 +1,4 @@
-from pytest import mark
+from pytest import mark, raises
 from banwords.cli import cli_args, log_levels
 from banwords.utils import get_banwords_conf
 
@@ -18,6 +18,7 @@ class TestCliArgs:
         [
             ["--conf", "pyproject.toml"],
             ["--conf", "banwords.toml"],
+            ["--conf", "configs/any.toml"],
         ],
     )
     def test_conf_file(self, conf) -> None:
@@ -60,7 +61,31 @@ class TestGetBanwordsConf:
     def test_conf_wordslist(self, tmp_path, cli, expected) -> None:
         toml = tmp_path / "pyproject.toml"
         toml.write_text(f"[tool.banwords]\nwordslist = {TOML_WORDSLIST}\n")
-        args = _parsed_conf(cli)
-        # --conf only accepts fixed names, point it at the fixture
-        args.conf = str(toml)
+        args = _parsed_conf(["--conf", str(toml), *cli])
         assert get_banwords_conf(args).wordslist == expected
+
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_auto_search
+    @mark.parametrize(
+        ("files", "expected"),
+        [
+            # pyproject.toml wins when it has [tool.banwords]
+            ({"pyproject.toml": "py", "banwords.toml": "bw"}, ["py"]),
+            # pyproject.toml without [tool.banwords] falls back to banwords.toml
+            ({"pyproject.toml": None, "banwords.toml": "bw"}, ["bw"]),
+            ({"banwords.toml": "bw"}, ["bw"]),
+            # no conf at all: empty, entry() then exits 2 unless -wl is given
+            ({}, []),
+        ],
+    )
+    def test_auto_search(self, tmp_path, monkeypatch, files, expected) -> None:
+        for name, word in files.items():
+            section = f'[tool.banwords]\nwordslist = ["{word}"]\n' if word else ""
+            (tmp_path / name).write_text(f'[project]\nname = "x"\n{section}')
+        monkeypatch.chdir(tmp_path)
+        assert get_banwords_conf(_parsed_conf([])).wordslist == expected
+
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_explicit_conf_missing_exits_2
+    def test_explicit_conf_missing_exits_2(self, tmp_path) -> None:
+        with raises(SystemExit) as exit_info:
+            get_banwords_conf(_parsed_conf(["--conf", str(tmp_path / "nope.toml")]))
+        assert exit_info.value.code == 2
