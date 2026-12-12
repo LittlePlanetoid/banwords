@@ -2,7 +2,7 @@ import subprocess
 import sys
 
 import pytest
-from colorama import Fore
+from colorama import Fore, Style
 
 
 # a subprocess gives entry() its own argv, cwd and exit code
@@ -56,5 +56,4 @@ class TestEntry:
         with pytest.raises(SystemExit):
             entry()
         out = capsys.readouterr().out
-        assert out.startswith("./todo.txt - l.1 - ")
-        assert out.index(Fore.RED) > out.index(" - l.")
+        assert out == f"./todo.txt - l.1 - {Fore.RED}todo{Style.RESET_ALL}\n"
