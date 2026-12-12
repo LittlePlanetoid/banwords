@@ -102,10 +102,12 @@ def list_files(banwords_conf: BanwordsConf, start_path: str = ".") -> list[str]:
         # excludes match paths relative to the cwd, not to start_path
         rel_root = os.path.relpath(root)
         # prune excluded dirs so os.walk never enters them
+        # .git/ is always pruned, at any depth, like git itself does (#49)
         dirs[:] = [
             d
             for d in dirs
-            if not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
+            if d != ".git"
+            and not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
         ]
         for file in files:
             if _is_excluded(os.path.join(rel_root, file), banwords_conf.exclude):
