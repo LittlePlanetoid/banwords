@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- `.git/` folders are always skipped, at any depth (#49)
+
+### ⚙️ Miscellaneous Tasks
+
+- The repo's own `exclude` no longer lists `.git` (#49)
+
 ## [0.3.0] - 2026-12-12
 
 ### 🚀 Features
