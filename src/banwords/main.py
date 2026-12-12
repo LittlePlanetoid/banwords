@@ -2,7 +2,13 @@ import sys
 
 from banwords import logger
 from banwords.cli import cli_args
-from banwords.utils import get_banwords_conf, list_files, read_file, colorize_line
+from banwords.utils import (
+    colorize_line,
+    get_banwords_conf,
+    list_files,
+    read_file,
+    words_pattern,
+)
 
 
 args = cli_args().parse_args()
@@ -16,6 +22,7 @@ def entry() -> None:
     if not toml.wordslist:
         # nothing to search for is a config error, not a clean run
         sys.exit(2)
+    pattern = words_pattern(toml.wordslist, toml.whole_word, toml.ignore_case)
     files = list_files(toml)
 
     if not files:
@@ -28,12 +35,10 @@ def entry() -> None:
         lines = read_file(file)
         if lines:
             for num_line, line in enumerate(lines, 1):
-                if any(word in line for word in toml.wordslist):
+                if pattern.search(line):
                     found = True
                     print(
-                        colorize_line(
-                            f"{file} - l.{num_line} - {line}", toml.wordslist
-                        ),
+                        colorize_line(f"{file} - l.{num_line} - {line}", pattern),
                         end="",
                     )
 
