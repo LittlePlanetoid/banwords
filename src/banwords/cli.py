@@ -12,6 +12,12 @@ def cli_args() -> ArgumentParser:
     )
 
     parser.add_argument(
+        "paths",
+        nargs="*",
+        default=["."],
+        help="files or folders to scan",
+    )
+    parser.add_argument(
         "-c",
         "--conf",
         help="TOML conf path; if not given, pyproject.toml with [tool.banwords], "

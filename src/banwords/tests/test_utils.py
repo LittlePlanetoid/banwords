@@ -124,6 +124,19 @@ class TestListFiles:
         files = list_files(_conf([".git"]), start_path=str(tmp_path))
         assert self._names(files, tmp_path) == {".github/ci.yml", ".gitignore"}
 
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_file_path
+    @pytest.mark.parametrize(("exclude", "listed"), [([], True), (["b.py"], False)])
+    def test_file_path(self, tree, exclude, listed):
+        file = str(tree / "sub" / "b.py")
+        assert list_files(_conf(exclude), start_path=file) == ([file] if listed else [])
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_absolute_file_path_ignores_dirs_above_cwd
+    def test_absolute_file_path_ignores_dirs_above_cwd(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "a.py").write_text("")
+        file = str(tmp_path / "a.py")
+        assert list_files(_conf([tmp_path.parent.name]), start_path=file) == [file]
+
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_always_skips_dot_git_dirs
     def test_always_skips_dot_git_dirs(self, tmp_path):
         for path in [".git/HEAD", "sub/.git/x", ".github/ci.yml", "a.py"]:
