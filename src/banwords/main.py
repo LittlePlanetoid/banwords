@@ -1,3 +1,4 @@
+import logging
 import sys
 
 from banwords import logger
@@ -12,6 +13,9 @@ from banwords.utils import (
 
 
 def entry() -> None:
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    )
     args = cli_args().parse_args()
     logger.setLevel(args.loglevel)
     logger.debug(f"CLI: {args.__dict__}")
@@ -28,18 +32,13 @@ def entry() -> None:
         logger.warning("no file was found")
         return
 
-    # TODO: do better
     found = False
     for file in files:
-        lines = read_file(file)
-        if lines:
-            for num_line, line in enumerate(lines, 1):
-                if pattern.search(line):
-                    found = True
-                    print(
-                        colorize_line(f"{file} - l.{num_line} - {line}", pattern),
-                        end="",
-                    )
+        for num_line, line in enumerate(read_file(file), 1):
+            if pattern.search(line):
+                found = True
+                # only the line is colorized: a match in the path is not a find
+                print(f"{file} - l.{num_line} - {colorize_line(line, pattern)}", end="")
 
     if found:
         sys.exit(1)

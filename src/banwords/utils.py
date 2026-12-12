@@ -75,9 +75,7 @@ def _git_files(start_path: str) -> Optional[list[str]]:
     return [f for f in out.split("\0") if f]
 
 
-def list_files(
-    banwords_conf: BanwordsConf, start_path: str = "."
-) -> Optional[list[str]]:
+def list_files(banwords_conf: BanwordsConf, start_path: str = ".") -> list[str]:
     if banwords_conf.gitignore:
         git_files = _git_files(start_path)
         if git_files is None:
@@ -129,10 +127,10 @@ def read_file(file: str) -> list[str]:
                 logger.warning(f"{file} is empty")
         return lines
     except FileNotFoundError:
-        print(f"Error: File not found at {file}")
+        logger.error(f"file not found at {file}")
         return []
     except Exception as e:
-        print(f"An unexpected error occurred while reading the file: {e}")
+        logger.error(f"unexpected error while reading {file}: {e}")
         return []
 
 
