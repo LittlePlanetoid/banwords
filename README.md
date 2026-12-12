@@ -74,6 +74,14 @@ With `gitignore`, `exclude` still applies; outside a git repo banwords warns and
 
 `exclude` matches whole names: `dist` skips `dist/` but not `distance.py`, and `.git` does not skip `.github/`.
 
+### Ignore a line
+
+A line containing `banwords: ignore`, in any comment syntax, is skipped:
+
+```python
+FORBIDDEN = ["todo"]  # banwords: ignore
+```
+
 ## Dev
 
 Local setup project :

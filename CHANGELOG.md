@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- A line containing `banwords: ignore` is skipped, whatever comment syntax surrounds it (#48)
+
 ## [0.3.0] - 2026-12-12
 
 ### 🚀 Features
