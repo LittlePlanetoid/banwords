@@ -4,9 +4,12 @@
 
 - `.git/` folders are always skipped, at any depth (#49)
 - A line containing `banwords: ignore` is skipped, whatever comment syntax surrounds it (#48)
+- Usable as a pre-commit hook (`.pre-commit-hooks.yaml`, id `banwords`) (#45)
+- Files and folders to scan as positional args, `.` when none (#45); a path that does not exist is skipped with a warning, and `.` is scanned when none exists
 
 ### 🐛 Bug Fixes
 
+- `exclude` matches paths relative to where banwords runs, so a multi-part exclude like `src/legacy` still applies when a folder or absolute path is given (#45)
 - A match in the file name is no longer highlighted (#50)
 - `read_file` errors are logged to stderr instead of printed to stdout (#50)
 - Importing `banwords` no longer configures the root logger: `logging.basicConfig` moved into `entry()` (#50)
@@ -18,6 +21,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - The repo's own `exclude` no longer lists `.git` (#49)
+- Publish to PyPI with trusted publishing when a GitHub release is published, checking its `vX.Y.Z` tag matches the version (#46)
 
 ## [0.3.0] - 2026-12-12
 
