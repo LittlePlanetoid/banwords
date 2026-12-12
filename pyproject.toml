@@ -17,7 +17,7 @@ banwords = "banwords.main:entry"
 
 [tool.banwords]
 wordslist = ["wordslist"]
-exclude = [".venv", ".git", "__pycache__", "uv.lock", "pyproject.toml"]
+exclude = [".venv", "__pycache__", "uv.lock", "pyproject.toml"]
 
 [dependency-groups]
 dev = [

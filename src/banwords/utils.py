@@ -95,10 +95,12 @@ def list_files(
     for root, dirs, files in os.walk(start_path):
         rel_root = os.path.relpath(root, start_path)
         # prune excluded dirs so os.walk never enters them
+        # .git/ is always pruned, at any depth, like git itself does (#49)
         dirs[:] = [
             d
             for d in dirs
-            if not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
+            if d != ".git"
+            and not _is_excluded(os.path.join(rel_root, d), banwords_conf.exclude)
         ]
         for file in files:
             if _is_excluded(os.path.join(rel_root, file), banwords_conf.exclude):
