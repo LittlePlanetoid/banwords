@@ -2,6 +2,8 @@
 
 ### 🚀 Features
 
+- `--conf` accepts any path; without it, read `pyproject.toml` with `[tool.banwords]`, else `banwords.toml` (#4)
+- A missing `--conf` file exits 2 with a clear message instead of a traceback (#4)
 - `-w/--whole-word` and `-i/--ignore-case`, or `whole_word` / `ignore_case` in TOML (#23)
 
 ## [0.2.0] - 2026-12-11

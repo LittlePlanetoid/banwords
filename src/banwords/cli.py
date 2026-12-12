@@ -14,9 +14,8 @@ def cli_args() -> ArgumentParser:
     parser.add_argument(
         "-c",
         "--conf",
-        default="pyproject.toml",
-        help="tool's conf",
-        choices=["pyproject.toml", "banwords.toml"],
+        help="TOML conf path; if not given, pyproject.toml with [tool.banwords], "
+        "else banwords.toml",
     )
     parser.add_argument(
         "-l",

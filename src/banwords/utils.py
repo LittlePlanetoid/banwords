@@ -4,6 +4,7 @@ from banwords.dataclasses import BanwordsConf
 import tomllib
 import os
 import re
+import sys
 from pathlib import PurePath
 
 from typing import Optional
@@ -14,21 +15,33 @@ from colorama import Fore, init, Style
 init()
 
 
-def _parse_tomfile(path: str) -> dict:
+CONF_FILES: list[str] = ["pyproject.toml", "banwords.toml"]
+
+
+def _read_conf(path: str) -> Optional[dict]:
+    """The [tool.banwords] table of a TOML file, None if file or table is missing."""
     try:
         with open(path, "rb") as tfile:
-            return tomllib.load(tfile)
+            return tomllib.load(tfile).get("tool", {}).get("banwords")
     except FileNotFoundError:
-        raise FileNotFoundError("conf file was not found")
+        return None
 
 
 def get_banwords_conf(args: Namespace) -> BanwordsConf:
-    conf = _parse_tomfile(args.conf)
-    try:
-        return BanwordsConf(conf=conf["tool"]["banwords"], args=args)
-    except KeyError:
-        logger.error(f"banwords's conf not found into {args.conf}")
+    """Reads --conf if given, else the first of CONF_FILES with [tool.banwords]."""
+    paths = [args.conf] if args.conf else CONF_FILES
+    for path in paths:
+        conf = _read_conf(path)
+        if conf is not None:
+            logger.debug(f"conf read from {path}")
+            return BanwordsConf(conf=conf, args=args)
 
+    msg = f"no [tool.banwords] found in {' nor '.join(paths)}"
+    if args.conf:
+        # a conf asked for explicitly must exist; without one, CLI args may suffice
+        logger.error(msg)
+        sys.exit(2)
+    logger.warning(msg)
     return BanwordsConf(conf={}, args=args)
 
 
