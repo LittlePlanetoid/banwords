@@ -36,6 +36,8 @@ uv run banwords  # need to have a TOML conf to word
 | `-c`, `--conf`        | TOML conf: `pyproject.toml` or `banwords.toml` | `pyproject.toml` |
 | `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
 | `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
+| `-w`, `--whole-word`  | match whole words: `ban` skips `banwords` | off             |
+| `-i`, `--ignore-case` | match whatever the case: `todo` finds `TODO` | off           |
 | `-l`, `--loglevel`    | `INFO` or `DEBUG`                        | `INFO`           |
 
 CLI values are merged with the TOML ones: TOML first, then CLI, without duplicates.
@@ -59,6 +61,8 @@ setup banwords with a TOML's conf. You need to mark banwords part using `[tool.b
 | :-------- | :------------------------------------------------: | ------------------------------------------------------: |
 | wordslist | words to find and match                            | wordslist = ["word1", "word2"]                          |
 | exclude   | skip paths matching whole folder or file names     | exclude = [".venv", ".git", "\_\_pycache__", "uv.lock"] |
+| whole_word | match whole words only                            | whole_word = true                                       |
+| ignore_case | match whatever the case                          | ignore_case = true                                      |
 
 `exclude` matches whole names: `dist` skips `dist/` but not `distance.py`, and `.git` does not skip `.github/`.
 

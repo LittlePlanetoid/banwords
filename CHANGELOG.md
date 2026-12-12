@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- `-w/--whole-word` and `-i/--ignore-case`, or `whole_word` / `ignore_case` in TOML (#23)
+
 ## [0.2.0] - 2026-12-11
 
 ### 🚀 Features
