@@ -1,4 +1,4 @@
-## [Unreleased]
+## [0.3.0] - 2026-12-12
 
 ### 🚀 Features
 
@@ -11,6 +11,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Add pre-commit as a dev dependency, so `uv run pre-commit install` works (#26)
+- Bump version to 0.3.0 (#43)
 
 ### 🚜 Refactor
 
