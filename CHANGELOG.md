@@ -3,6 +3,7 @@
 ### 🚀 Features
 
 - `.git/` folders are always skipped, at any depth (#49)
+- A line containing `banwords: ignore` is skipped, whatever comment syntax surrounds it (#48)
 
 ### 🐛 Bug Fixes
 

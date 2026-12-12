@@ -57,3 +57,14 @@ class TestEntry:
             entry()
         out = capsys.readouterr().out
         assert out == f"./todo.txt - l.1 - {Fore.RED}todo{Style.RESET_ALL}\n"
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_skips_line_with_ignore_marker
+    def test_skips_line_with_ignore_marker(self, tmp_path):
+        (tmp_path / "a.txt").write_text("todo  # banwords: ignore\ntodo\n")
+        assert _run(tmp_path, ["todo"]).stdout.splitlines() == ["./a.txt - l.2 - todo"]
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_marker_itself_is_not_a_match
+    @pytest.mark.parametrize("word", ["ignore", "banwords"])
+    def test_marker_itself_is_not_a_match(self, tmp_path, word):
+        (tmp_path / "a.txt").write_text("# banwords: ignore\n")
+        assert _run(tmp_path, [word]).returncode == 0
