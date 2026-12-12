@@ -1,7 +1,13 @@
 ## [Unreleased]
 
+### 🚀 Features
+
+- `.git/` folders are always skipped, at any depth (#49)
+- A line containing `banwords: ignore` is skipped, whatever comment syntax surrounds it (#48)
+
 ### ⚙️ Miscellaneous Tasks
 
+- The repo's own `exclude` no longer lists `.git` (#49)
 - Publish to PyPI with trusted publishing when a GitHub release is published, checking its `vX.Y.Z` tag matches the version (#46)
 
 ## [0.3.0] - 2026-12-12
