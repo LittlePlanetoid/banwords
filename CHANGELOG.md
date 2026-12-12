@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### ⚙️ Miscellaneous Tasks
+
+- Add pre-commit as a dev dependency, so `uv run pre-commit install` works (#26)
+
 ## [0.2.0] - 2026-12-11
 
 ### 🚀 Features

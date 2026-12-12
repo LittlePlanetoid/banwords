@@ -22,6 +22,7 @@ exclude = [".venv", ".git", "__pycache__", "uv.lock", "pyproject.toml"]
 [dependency-groups]
 dev = [
     "codespell>=2.4.3",
+    "pre-commit>=4.7.0",
     "pymarkdownlnt>=0.9.39",
     "pytest>=9.1.1",
     "ruff>=0.15.22",
