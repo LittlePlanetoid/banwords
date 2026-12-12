@@ -29,10 +29,11 @@ uv run banwords  # need to have a TOML conf to word
 
 ## Usage
 
-`uv run banwords [options]`
+`uv run banwords [options] [paths ...]`
 
 | option                | usage                                    | default          |
 | :-------------------- | :--------------------------------------- | :--------------- |
+| `paths`               | files or folders to scan                 | `.`              |
 | `-c`, `--conf`        | TOML conf path, must exist               | see below        |
 | `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
 | `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
@@ -46,6 +47,10 @@ With no conf at all, `-wl` alone is enough.
 
 CLI values are merged with the TOML ones: TOML first, then CLI, without duplicates.
 Example: `uv run banwords -wl todo fixme -ex .venv dist`
+
+`exclude` (and `--gitignore` for folders) still applies to the given paths.
+A given path that does not exist is skipped with a warning; if none exists, the current folder is scanned.
+Put `--` before paths that follow `-wl` or `-ex`: `uv run banwords -wl todo -- src/`.
 
 Each matching line is printed once as `<file> - l.<line number> - <line>`, words in red.
 
@@ -82,6 +87,22 @@ A line containing `banwords: ignore`, in any comment syntax, is skipped:
 ```python
 FORBIDDEN = ["todo"]  # banwords: ignore
 ```
+
+## Use as a pre-commit hook
+
+In your `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/LittlePlanetoid/banwords
+    rev: v0.4.0
+    hooks:
+      - id: banwords
+```
+
+pre-commit passes the staged files as paths; words come from your `[tool.banwords]` conf.
+To give words in `args`, end them with `--` so the file names are not read as words:
+`args: ["-wl", "todo", "--"]`.
 
 ## Dev
 

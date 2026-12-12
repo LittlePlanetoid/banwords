@@ -1,3 +1,4 @@
+import os
 import sys
 
 from banwords import logger
@@ -25,7 +26,12 @@ def entry() -> None:
         # nothing to search for is a config error, not a clean run
         sys.exit(2)
     pattern = words_pattern(toml.wordslist, toml.whole_word, toml.ignore_case)
-    files = list_files(toml)
+    paths = [path for path in args.paths if os.path.exists(path)]
+    for path in set(args.paths) - set(paths):
+        logger.warning(f"{path} not found, skipped")
+    files: list[str] = []
+    for path in paths or ["."]:
+        files += list_files(toml, path)
 
     if not files:
         logger.warning("no file was found")
