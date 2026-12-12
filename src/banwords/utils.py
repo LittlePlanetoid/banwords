@@ -3,6 +3,7 @@ from banwords.dataclasses import BanwordsConf
 
 import tomllib
 import os
+import subprocess
 from pathlib import PurePath
 
 from typing import Optional
@@ -45,9 +46,37 @@ def _is_excluded(path: str, excludes: list[str]) -> bool:
     return False
 
 
+def _git_files(start_path: str) -> Optional[list[str]]:
+    """Tracked and untracked files git does not ignore, None outside a git repo."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=start_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except OSError, subprocess.CalledProcessError:
+        return None
+    return [f for f in out.split("\0") if f]
+
+
 def list_files(
     banwords_conf: BanwordsConf, start_path: str = "."
 ) -> Optional[list[str]]:
+    if banwords_conf.gitignore:
+        git_files = _git_files(start_path)
+        if git_files is None:
+            logger.warning("not a git repo or git not found: .gitignore not used")
+        else:
+            # isfile drops tracked files deleted from disk, and submodules
+            return [
+                os.path.join(start_path, f)
+                for f in git_files
+                if not _is_excluded(f, banwords_conf.exclude)
+                and os.path.isfile(os.path.join(start_path, f))
+            ]
+
     files_list: list[str] = []
     for root, dirs, files in os.walk(start_path):
         rel_root = os.path.relpath(root, start_path)
@@ -68,9 +97,18 @@ def list_files(
     return files_list
 
 
+def _is_binary(file: str) -> bool:
+    # same heuristic as git: a NUL byte in the first 8000 bytes
+    with open(file, "rb") as f:
+        return b"\0" in f.read(8000)
+
+
 def read_file(file: str) -> list[str]:
-    """Reads content from a specified file path."""
+    """Reads content from a specified file path, [] for a binary file."""
     try:
+        if _is_binary(file):
+            logger.debug(f"{file} is binary, skipped")
+            return []
         with open(file, "r", encoding="utf-8", errors="ignore") as f:
             lines = f.readlines()
             if len(lines) == 0:

@@ -38,4 +38,11 @@ def cli_args() -> ArgumentParser:
         help="paths to skip, matched on whole folder or file names",
     )
 
+    parser.add_argument(
+        "-gi",
+        "--gitignore",
+        action="store_true",
+        help="list files with git, skipping what .gitignore ignores",
+    )
+
     return parser

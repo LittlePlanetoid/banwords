@@ -1,3 +1,4 @@
+import subprocess
 from argparse import Namespace
 
 import pytest
@@ -15,10 +16,10 @@ def _plain(line: str) -> str:
     return line.replace(str(Fore.RED), "").replace(str(Style.RESET_ALL), "")
 
 
-def _conf(exclude: list[str]) -> BanwordsConf:
+def _conf(exclude: list[str], gitignore: bool = False) -> BanwordsConf:
     return BanwordsConf(
-        conf={"wordslist": ["todo"], "exclude": exclude},
-        args=Namespace(wordslist=None, exclude=None),
+        conf={"wordslist": ["todo"], "exclude": exclude, "gitignore": gitignore},
+        args=Namespace(wordslist=None, exclude=None, gitignore=False),
     )
 
 
@@ -96,6 +97,18 @@ class TestListFiles:
         files = list_files(_conf([".git"]), start_path=str(tmp_path))
         assert self._names(files, tmp_path) == {".github/ci.yml", ".gitignore"}
 
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_gitignore_mode
+    def test_gitignore_mode(self, tree):
+        subprocess.run(["git", "init", "-q"], cwd=tree, check=True)
+        (tree / ".gitignore").write_text("dist/\n")
+        files = list_files(_conf(["sub/b.py"], gitignore=True), start_path=str(tree))
+        assert self._names(files, tree) == {".gitignore", "a.py", "sub/distance.py"}
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_gitignore_mode_outside_git_walks_all
+    def test_gitignore_mode_outside_git_walks_all(self, tree):
+        files = list_files(_conf([], gitignore=True), start_path=str(tree))
+        assert len(self._names(files, tree)) == 4
+
 
 class TestReadFile:
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_returns_lines_with_newlines
@@ -110,6 +123,12 @@ class TestReadFile:
         file = tmp_path / "f.txt"
         if create:
             file.write_text("")
+        assert read_file(str(file)) == []
+
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_skips_binary_file
+    def test_skips_binary_file(self, tmp_path):
+        file = tmp_path / "f.pyc"
+        file.write_bytes(b"\x00\x01todo\n")
         assert read_file(str(file)) == []
 
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestReadFile::test_drops_bytes_that_are_not_utf8
