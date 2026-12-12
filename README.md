@@ -49,6 +49,7 @@ CLI values are merged with the TOML ones: TOML first, then CLI, without duplicat
 Example: `uv run banwords -wl todo fixme -ex .venv dist`
 
 `exclude` (and `--gitignore` for folders) still applies to the given paths.
+A given path that does not exist is skipped with a warning; if none exists, the current folder is scanned.
 Put `--` before paths that follow `-wl` or `-ex`: `uv run banwords -wl todo -- src/`.
 
 Each matching line is printed once as `<file> - l.<line number> - <line>`, words in red.
@@ -59,7 +60,7 @@ Exit codes:
 | :--: | :----------------------------------------- |
 | 0    | no banned word found                       |
 | 1    | at least one banned word found             |
-| 2    | wordslist is empty (in TOML and CLI), or a given path does not exist |
+| 2    | wordslist is empty (in TOML and CLI)       |
 
 ### TOML conf
 

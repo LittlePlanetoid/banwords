@@ -50,10 +50,18 @@ class TestEntry:
         (tmp_path / "a.txt").write_text("clean\n")
         assert _run(tmp_path, wordslist).returncode == code
 
-    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_missing_path_exits_2
-    def test_missing_path_exits_2(self, tmp_path):
-        (tmp_path / "a.txt").write_text("clean\n")
-        assert _run(tmp_path, ["todo"], ("a.txt", "nope.txt")).returncode == 2
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_missing_path_is_skipped
+    @pytest.mark.parametrize(
+        ("args", "expected"),
+        [(("a.txt", "nope.txt"), ["a.txt"]), (("nope.txt",), ["./a.txt", "./b.txt"])],
+    )
+    def test_missing_path_is_skipped(self, tmp_path, args, expected):
+        for name in ["a.txt", "b.txt"]:
+            (tmp_path / name).write_text("todo\n")
+        result = _run(tmp_path, ["todo"], args)
+        assert "nope.txt not found" in result.stderr
+        out = sorted(line.split(" - ")[0] for line in result.stdout.splitlines())
+        assert out == expected
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_scans_only_given_paths
     @pytest.mark.parametrize(
