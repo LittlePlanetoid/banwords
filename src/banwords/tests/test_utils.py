@@ -124,6 +124,14 @@ class TestListFiles:
         files = list_files(_conf([".git"]), start_path=str(tmp_path))
         assert self._names(files, tmp_path) == {".github/ci.yml", ".gitignore"}
 
+    # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_always_skips_dot_git_dirs
+    def test_always_skips_dot_git_dirs(self, tmp_path):
+        for path in [".git/HEAD", "sub/.git/x", ".github/ci.yml", "a.py"]:
+            (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / path).write_text("")
+        files = list_files(_conf([]), start_path=str(tmp_path))
+        assert self._names(files, tmp_path) == {".github/ci.yml", "a.py"}
+
     # NOTE: uv run pytest src/banwords/tests/test_utils.py::TestListFiles::test_gitignore_mode
     def test_gitignore_mode(self, tree):
         subprocess.run(["git", "init", "-q"], cwd=tree, check=True)

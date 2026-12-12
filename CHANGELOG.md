@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 🚀 Features
+
+- `.git/` folders are always skipped, at any depth (#49)
+
 ### 🐛 Bug Fixes
 
 - A match in the file name is no longer highlighted (#50)
@@ -9,6 +13,10 @@
 ### 🚜 Refactor
 
 - Drop the unused `@dataclass`, a stale TODO and a redundant `if lines:`; type `list_files` as `list[str]` (#50)
+
+### ⚙️ Miscellaneous Tasks
+
+- The repo's own `exclude` no longer lists `.git` (#49)
 
 ## [0.3.0] - 2026-12-12
 
