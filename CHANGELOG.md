@@ -10,6 +10,7 @@
 
 ### ⚙️ Miscellaneous Tasks
 
+- The pre-commit config gains a local ShellCheck hook (`language: system`) that runs the `shellcheck` binary from PATH and lints shell scripts; the repo has none yet (#56)
 - A CI `coverage` job runs the tests under coverage and uploads `coverage.md` as an artifact, with no failing threshold yet (#59)
 
 ## [0.4.0] - 2026-12-12
