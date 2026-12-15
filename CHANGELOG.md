@@ -1,8 +1,16 @@
 ## [Unreleased]
 
+### 🚀 Features
+
+- **Breaking:** matches print as `file:line:col: text` instead of `./file - l.N - text`; the column is the 1-based column of the first match, and paths have no leading `./` (#47)
+
+### 🐛 Bug Fixes
+
+- A match on a last line without a trailing newline no longer runs into the next output line (#47)
+
 ### ⚙️ Miscellaneous Tasks
 
-- The pre-commit config gains a ShellCheck hook (`shellcheck-py` v0.11.0.1-1) that lints shell scripts; the repo has none yet (#56)
+- The pre-commit config gains a local ShellCheck hook (`language: system`) that runs the `shellcheck` binary from PATH and lints shell scripts; the repo has none yet (#56)
 
 ## [0.4.0] - 2026-12-12
 
