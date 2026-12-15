@@ -112,6 +112,9 @@ Local setup project :
 
 Setup: `uv run pre-commit install`
 
+The ShellCheck hook needs `shellcheck` on your PATH: it is in the AI_env
+image, or install it with `apt install shellcheck` or `brew install shellcheck`.
+
 Usage:
 
 ```bash
