@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### 🚀 Features
+
+- **Breaking:** matches print as `file:line:col: text` instead of `./file - l.N - text`; the column is the 1-based column of the first match, and paths have no leading `./` (#47)
+
+### 🐛 Bug Fixes
+
+- A match on a last line without a trailing newline no longer runs into the next output line (#47)
+
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features
