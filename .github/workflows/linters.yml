@@ -33,3 +33,27 @@ jobs:
               run: uv run codespell
             - name: tests
               run: uv run pytest
+
+    coverage:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+
+            - name: Setup environment
+              run: uv sync --frozen
+
+            - name: Run tests with coverage
+              run: uv run coverage run -m pytest
+
+            - name: Coverage report
+              run: uv run coverage report --format=markdown > coverage.md
+
+            - name: Upload coverage report
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: coverage
+                  path: coverage.md
