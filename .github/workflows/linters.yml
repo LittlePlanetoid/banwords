@@ -5,6 +5,8 @@ on:
         branches: "**"
 
 jobs:
+    # Pinned actions use a full commit SHA, not a tag: a tag can be moved, a SHA can't.
+    # The trailing "# vX.Y.Z" names the release that SHA points to.
     per-commit:
         runs-on: ubuntu-latest
 
