@@ -43,3 +43,12 @@ repos:
         entry: uv run codespell
         language: system
         types: [file]
+
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude_types: [zsh]
