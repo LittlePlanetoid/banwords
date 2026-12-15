@@ -8,6 +8,10 @@
 
 - A match on a last line without a trailing newline no longer runs into the next output line (#47)
 
+### ⚙️ Miscellaneous Tasks
+
+- A CI `coverage` job runs the tests under coverage and uploads `coverage.md` as an artifact, with no failing threshold yet (#59)
+
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features
