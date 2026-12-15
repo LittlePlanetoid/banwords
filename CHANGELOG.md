@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### ⚙️ Miscellaneous Tasks
+
+- The pre-commit config gains a ShellCheck hook (`shellcheck-py` v0.11.0.1-1) that lints shell scripts; the repo has none yet (#56)
+
 ## [0.4.0] - 2026-12-12
 
 ### 🚀 Features
