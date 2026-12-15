@@ -49,8 +49,8 @@ def entry() -> None:
                 # only the line is colorized: a match in the path is not a find
                 print(
                     f"{os.path.normpath(file)}:{num_line}:{match.start() + 1}: "
-                    f"{colorize_line(line, pattern)}",
-                    end="",
+                    # a last line may lack "\n"; text mode already turned "\r\n" into "\n"
+                    f"{colorize_line(line.rstrip('\n'), pattern)}"
                 )
 
     if found:

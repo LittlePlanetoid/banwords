@@ -48,6 +48,13 @@ class TestEntry:
         out = _run(tmp_path, ["fixme", "todo"]).stdout
         assert out == "a.txt:1:5:   x todo fixme\n"
 
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_last_line_without_newline
+    def test_last_line_without_newline(self, tmp_path):
+        (tmp_path / "a.txt").write_text("no newline todo")
+        (tmp_path / "b.txt").write_text("todo x\n")
+        out = _run(tmp_path, ["todo"], ("a.txt", "b.txt")).stdout
+        assert out == "a.txt:1:12: no newline todo\nb.txt:1:1: todo x\n"
+
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_exit_code
     @pytest.mark.parametrize(
         ("wordslist", "code"),
