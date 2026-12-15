@@ -40,7 +40,13 @@ class TestEntry:
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_line_numbers_start_at_1
     def test_line_numbers_start_at_1(self, tmp_path):
         (tmp_path / "a.txt").write_text("clean\ntodo\n")
-        assert " - l.2 - " in _run(tmp_path, ["todo"]).stdout
+        assert "a.txt:2:1: " in _run(tmp_path, ["todo"]).stdout
+
+    # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_column_is_first_match
+    def test_column_is_first_match(self, tmp_path):
+        (tmp_path / "a.txt").write_text("  x todo fixme\n")
+        out = _run(tmp_path, ["fixme", "todo"]).stdout
+        assert out == "a.txt:1:5:   x todo fixme\n"
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_exit_code
     @pytest.mark.parametrize(
@@ -62,19 +68,19 @@ class TestEntry:
         with pytest.raises(SystemExit):
             entry()
         out = capsys.readouterr().out
-        assert out == f"./todo.txt - l.1 - {Fore.RED}todo{Style.RESET_ALL}\n"
+        assert out == f"todo.txt:1:1: {Fore.RED}todo{Style.RESET_ALL}\n"
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_missing_path_is_skipped
     @pytest.mark.parametrize(
         ("args", "expected"),
-        [(("a.txt", "nope.txt"), ["a.txt"]), (("nope.txt",), ["./a.txt", "./b.txt"])],
+        [(("a.txt", "nope.txt"), ["a.txt"]), (("nope.txt",), ["a.txt", "b.txt"])],
     )
     def test_missing_path_is_skipped(self, tmp_path, args, expected):
         for name in ["a.txt", "b.txt"]:
             (tmp_path / name).write_text("todo\n")
         result = _run(tmp_path, ["todo"], args)
         assert "nope.txt not found" in result.stderr
-        out = sorted(line.split(" - ")[0] for line in result.stdout.splitlines())
+        out = sorted(line.split(":")[0] for line in result.stdout.splitlines())
         assert out == expected
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_scans_only_given_paths
@@ -86,7 +92,7 @@ class TestEntry:
         for name in ["a.txt", "sub/b.txt"]:
             (tmp_path / name).write_text("todo\n")
         out = _run(tmp_path, ["todo"], (path,)).stdout.splitlines()
-        assert [line.split(" - ")[0] for line in out] == [expected]
+        assert [line.split(":")[0] for line in out] == [expected]
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_exclude_matches_from_cwd
     @pytest.mark.parametrize("gitignore", [False, True])
@@ -102,7 +108,7 @@ class TestEntry:
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_skips_line_with_ignore_marker
     def test_skips_line_with_ignore_marker(self, tmp_path):
         (tmp_path / "a.txt").write_text("todo  # banwords: ignore\ntodo\n")
-        assert _run(tmp_path, ["todo"]).stdout.splitlines() == ["./a.txt - l.2 - todo"]
+        assert _run(tmp_path, ["todo"]).stdout.splitlines() == ["a.txt:2:1: todo"]
 
     # NOTE: uv run pytest src/banwords/tests/test_main.py::TestEntry::test_marker_itself_is_not_a_match
     @pytest.mark.parametrize("word", ["ignore", "banwords"])

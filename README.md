@@ -52,7 +52,7 @@ Example: `uv run banwords -wl todo fixme -ex .venv dist`
 A given path that does not exist is skipped with a warning; if none exists, the current folder is scanned.
 Put `--` before paths that follow `-wl` or `-ex`: `uv run banwords -wl todo -- src/`.
 
-Each matching line is printed once as `<file> - l.<line number> - <line>`, words in red.
+Each matching line is printed once as `<file>:<line>:<col>: <text>` (`<col>` is the 1-based column of the first match), words in red.
 
 Exit codes:
 

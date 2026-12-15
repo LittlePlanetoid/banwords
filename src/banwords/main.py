@@ -44,10 +44,14 @@ def entry() -> None:
     found = False
     for file in files:
         for num_line, line in enumerate(read_file(file), 1):
-            if IGNORE_MARKER not in line and pattern.search(line):
+            if IGNORE_MARKER not in line and (match := pattern.search(line)):
                 found = True
                 # only the line is colorized: a match in the path is not a find
-                print(f"{file} - l.{num_line} - {colorize_line(line, pattern)}", end="")
+                print(
+                    f"{os.path.normpath(file)}:{num_line}:{match.start() + 1}: "
+                    f"{colorize_line(line, pattern)}",
+                    end="",
+                )
 
     if found:
         sys.exit(1)
