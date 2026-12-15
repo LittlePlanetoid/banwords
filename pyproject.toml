@@ -22,6 +22,7 @@ exclude = [".venv", "__pycache__", "uv.lock", "pyproject.toml"]
 [dependency-groups]
 dev = [
     "codespell>=2.4.3",
+    "coverage>=7.18.0",
     "pre-commit>=4.7.0",
     "pymarkdownlnt>=0.9.39",
     "pytest>=9.1.1",
@@ -29,8 +30,12 @@ dev = [
     "ty>=0.0.62",
 ]
 
+[tool.coverage.run]
+source = ["banwords"]
+omit = ["*/tests/*"]
+
 [tool.pymarkdown]
-system.exclude_path = "*CHANGELOG.md"
+system.exclude_path = "*CHANGELOG.md,coverage.md"
 plugins.MD013.line_length = 150
 
 [tool.codespell]
