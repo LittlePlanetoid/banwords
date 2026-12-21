@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### ⚙️ Miscellaneous Tasks
+
+- CI pins `actions/checkout` by commit SHA (`# v7.0.1`), like the other actions, instead of the movable `v7` tag (#64)
+
 ## [0.5.0] - 2026-12-21
 
 ### 🚀 Features
