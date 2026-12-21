@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+- sdists are built as pax tar archives, as the sdist spec requires and PyPI may soon enforce: the build backend pin moves to `uv_build>=0.14,<0.15`, and CI fails if the sdist is not pax (#69)
+
 ## [0.5.0] - 2026-12-21
 
 ### 🚀 Features
