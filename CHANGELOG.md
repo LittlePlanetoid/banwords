@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### 🚀 Features
 
 - **Breaking:** matches print as `file:line:col: text` instead of `./file - l.N - text`; the column is the 1-based column of the first match, and paths have no leading `./` (#47)
@@ -12,6 +14,7 @@
 
 - The pre-commit config gains a local ShellCheck hook (`language: system`) that runs the `shellcheck` binary from PATH and lints shell scripts; the repo has none yet (#56)
 - A CI `coverage` job runs the tests under coverage and uploads `coverage.md` as an artifact, with no failing threshold yet (#59)
+- Bump version to 0.5.0 (#67)
 
 ## [0.4.0] - 2026-12-12
 
