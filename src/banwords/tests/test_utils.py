@@ -4,7 +4,7 @@ from argparse import Namespace
 import pytest
 from colorama import Fore, Style
 
-from banwords.dataclasses import BanwordsConf
+from banwords.conf import BanwordsConf
 from banwords.utils import colorize_line, list_files, read_file, words_pattern
 
 

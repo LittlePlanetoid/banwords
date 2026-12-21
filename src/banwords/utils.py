@@ -1,5 +1,5 @@
 from banwords import logger
-from banwords.dataclasses import BanwordsConf
+from banwords.conf import BanwordsConf
 
 import tomllib
 import os
