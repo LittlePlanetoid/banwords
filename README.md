@@ -19,17 +19,26 @@ If you have no specific need, or no need to search words in Python's project, co
 ) || echo "no banword found"
 ```
 
-If you want to use that lib in python's env using UV:
+Otherwise, install banwords from PyPI:
 
 ```bash
-git clone git@github.com:LittlePlanetoid/banwords.git
-cd banwords
-uv run banwords  # need to have a TOML conf to word
+# in a uv project, as a dev dependency
+uv add --dev banwords
+
+# as a standalone tool, available everywhere
+uv tool install banwords  # or run it once with: uvx banwords
+
+# with pip
+pip install banwords
 ```
+
+banwords needs a TOML conf or `-wl` words to search (see below).
 
 ## Usage
 
-`uv run banwords [options] [paths ...]`
+`banwords [options] [paths ...]`
+
+Once installed as a tool or with pip, run `banwords` directly; in a uv project, run `uv run banwords`.
 
 | option                | usage                                    | default          |
 | :-------------------- | :--------------------------------------- | :--------------- |
@@ -95,7 +104,7 @@ In your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/LittlePlanetoid/banwords
-    rev: v0.4.0
+    rev: v0.5.0
     hooks:
       - id: banwords
 ```
@@ -107,6 +116,13 @@ To give words in `args`, end them with `--` so the file names are not read as wo
 ## Dev
 
 Local setup project :
+
+```bash
+git clone https://github.com/LittlePlanetoid/banwords.git
+cd banwords
+uv sync
+uv run banwords
+```
 
 ### pre-commits
 
