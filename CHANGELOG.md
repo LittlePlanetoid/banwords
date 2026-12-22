@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+- sdists are built as pax tar archives, as the sdist spec requires and PyPI may soon enforce: the build backend pin moves to `uv_build>=0.14,<0.15`, and CI fails if the sdist is not pax (#69)
+
 ### 📚 Documentation
 
 - The README installs banwords from PyPI (`uv add --dev`, `uv tool install`, `uvx` or `pip`) instead of `git clone`, which moves to the Dev section; the pre-commit example uses `rev: v0.5.0` (#63)
