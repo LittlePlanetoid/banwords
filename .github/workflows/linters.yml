@@ -36,6 +36,10 @@ jobs:
             - name: tests
               run: uv run pytest
 
+            # the Pages docs build (docs.yml) fails on the same errors
+            - name: Docs build
+              run: uv run pdoc --docformat markdown banwords -o "$RUNNER_TEMP/site"
+
             # PyPI may reject sdists that are not pax (POSIX.1-2001) tar archives
             - name: Sdist is pax
               run: |
