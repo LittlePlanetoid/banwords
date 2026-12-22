@@ -49,3 +49,11 @@ testpaths = [
 markers = [
     "cli: all cli tests"
 ]
+
+[tool.ruff.lint]
+# missing docstrings fail; __init__ is covered by its class docstring
+extend-select = ["D1"]
+ignore = ["D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/banwords/tests/*" = ["D1"]

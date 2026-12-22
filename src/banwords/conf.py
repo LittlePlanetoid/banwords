@@ -1,9 +1,18 @@
+"""The merged configuration of a banwords run."""
+
 from argparse import Namespace
 
 from banwords import logger
 
 
 class BanwordsConf:
+    """TOML conf merged with CLI args.
+
+    Lists hold the TOML items, then new CLI ones; a flag is on if either sets it.
+
+    Logs an error when no word is found and a warning when no exclude is.
+    """
+
     def __init__(self, conf: dict, args: Namespace):
         # dict.fromkeys: TOML first, then new CLI items, no duplicates, order kept
         self.wordslist: list[str] = list(

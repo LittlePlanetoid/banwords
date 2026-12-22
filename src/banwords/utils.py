@@ -1,3 +1,5 @@
+"""Conf loading, file listing, file reading and match colouring."""
+
 from banwords import logger
 from banwords.conf import BanwordsConf
 
@@ -76,6 +78,10 @@ def _git_files(start_path: str) -> Optional[list[str]]:
 
 
 def list_files(banwords_conf: BanwordsConf, start_path: str = ".") -> list[str]:
+    """Files to scan under start_path, or start_path itself if it is a file.
+
+    Excludes and `.git/` are skipped; with gitignore, git lists the files.
+    """
     if os.path.isfile(start_path):
         # a file named explicitly (e.g. by pre-commit) is scanned unless excluded;
         # excludes match paths relative to the cwd
@@ -121,7 +127,7 @@ def list_files(banwords_conf: BanwordsConf, start_path: str = ".") -> list[str]:
 
 
 def _is_binary(file: str) -> bool:
-    # same heuristic as git: a NUL byte in the first 8000 bytes
+    """True if the file has a NUL byte in its first 8000 bytes, the same test as git."""
     with open(file, "rb") as f:
         return b"\0" in f.read(8000)
 
@@ -162,6 +168,7 @@ def words_pattern(
 
 
 def colorize_line(line: str, pattern: re.Pattern) -> str:
+    """The line with every match of pattern in red, overlapping matches merged."""
     words_found = [(m.start(1), m.end(1)) for m in pattern.finditer(line)]
     logger.debug(words_found)
 
