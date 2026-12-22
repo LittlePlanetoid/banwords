@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
 ### 🐛 Bug Fixes
 
 - sdists are built as pax tar archives, as the sdist spec requires and PyPI may soon enforce: the build backend pin moves to `uv_build>=0.14,<0.15`, and CI fails if the sdist is not pax (#69)
@@ -17,6 +19,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - CI pins `actions/checkout` by commit SHA (`# v7.0.1`), like the other actions, instead of the movable `v7` tag (#64)
+- Bump version to 0.5.1 (#78)
 
 ## [0.5.0] - 2026-12-21
 
