@@ -11,7 +11,7 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    build:
+    build-doc:
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -32,8 +32,8 @@ jobs:
               with:
                   path: site
 
-    deploy:
-        needs: build
+    deploy-doc:
+        needs: build-doc
         runs-on: ubuntu-latest
         permissions:
             pages: write
