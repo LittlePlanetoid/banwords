@@ -11,7 +11,7 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Install UV
               uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
@@ -36,11 +36,26 @@ jobs:
             - name: tests
               run: uv run pytest
 
+            # PyPI may reject sdists that are not pax (POSIX.1-2001) tar archives
+            - name: Sdist is pax
+              run: |
+                  uv build --sdist -o dist
+                  python3 -I - dist/*.tar.gz <<'EOF'
+                  import sys, tarfile
+                  with tarfile.open(sys.argv[1], "r:gz") as tar:
+                      for m in tar.getmembers():
+                          tar.fileobj.seek(m.offset)
+                          magic = tar.fileobj.read(512)[257:265]
+                          if magic != b"ustar\x0000":
+                              sys.exit(f"{m.name} is not pax: {magic!r}")
+                  print("sdist is pax")
+                  EOF
+
     coverage:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Install UV
               uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
