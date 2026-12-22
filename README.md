@@ -104,7 +104,7 @@ In your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/LittlePlanetoid/banwords
-    rev: v0.5.0
+    rev: v0.5.1
     hooks:
       - id: banwords
 ```
