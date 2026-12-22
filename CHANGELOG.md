@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### 📚 Documentation
+
+- The README installs banwords from PyPI (`uv add --dev`, `uv tool install`, `uvx` or `pip`) instead of `git clone`, which moves to the Dev section; the pre-commit example uses `rev: v0.5.0` (#63)
+
 ## [0.5.0] - 2026-12-21
 
 ### 🚀 Features
