@@ -1,3 +1,5 @@
+"""The `banwords` entry point."""
+
 import logging
 import os
 import sys
@@ -17,6 +19,11 @@ IGNORE_MARKER = "banwords: ignore"
 
 
 def entry() -> None:
+    """Scans the given paths and prints each match as `file:line:col: text`.
+
+    Exits 1 when a word is found, 2 when there is no word to search for or a
+    `--conf` file is missing, 0 otherwise.
+    """
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
     )

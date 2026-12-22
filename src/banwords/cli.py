@@ -1,3 +1,5 @@
+"""The banwords command-line parser."""
+
 from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
 from logging import INFO, DEBUG, _levelToName
 
@@ -6,7 +8,7 @@ log_levels: list[str] = [_levelToName[INFO], _levelToName[DEBUG]]
 
 
 def cli_args() -> ArgumentParser:
-
+    """The parser for paths and options; CLI values add to the TOML conf ones."""
     parser = ArgumentParser(
         prog="banwords CLI", formatter_class=ArgumentDefaultsHelpFormatter
     )

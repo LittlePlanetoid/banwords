@@ -11,6 +11,7 @@
 ### 📚 Documentation
 
 - The README installs banwords from PyPI (`uv add --dev`, `uv tool install`, `uvx` or `pip`) instead of `git clone`, which moves to the Dev section; the pre-commit example uses `rev: v0.5.0` (#63)
+- Every module, class and function has a docstring, and ruff's `D1` rules fail on a missing one (tests excepted) (#75)
 
 ### ⚙️ Miscellaneous Tasks
 
