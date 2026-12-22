@@ -1,0 +1,47 @@
+name: Docs
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+# one deploy at a time; a newer push replaces a queued one
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
+jobs:
+    build-doc:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Install UV
+              uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+
+            - name: Setup environment
+              run: uv sync --frozen
+
+            - name: Build API docs
+              run: uv run pdoc --docformat markdown banwords -o site
+
+            - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+              with:
+                  path: site
+
+    deploy-doc:
+        needs: build-doc
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

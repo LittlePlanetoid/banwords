@@ -23,6 +23,7 @@ exclude = [".venv", "__pycache__", "uv.lock", "pyproject.toml"]
 dev = [
     "codespell>=2.4.3",
     "coverage>=7.18.0",
+    "pdoc>=16.0.0",
     "pre-commit>=4.7.0",
     "pymarkdownlnt>=0.9.39",
     "pytest>=9.1.1",
