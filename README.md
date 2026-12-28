@@ -44,7 +44,7 @@ Once installed as a tool or with pip, run `banwords` directly; in a uv project, 
 | :-------------------- | :--------------------------------------- | :--------------- |
 | `paths`               | files or folders to scan                 | `.`              |
 | `-c`, `--conf`        | TOML conf path, must exist               | see below        |
-| `-wl`, `--wordslist`  | words to search, added to the TOML ones  | none             |
+| `-wl`, `--wordslist`  | words to search, added to the TOML ones; spaces or commas separate them | none |
 | `-ex`, `--exclude`    | paths to skip, added to the TOML ones    | none             |
 | `-gi`, `--gitignore`  | list files with git, skip what `.gitignore` ignores | off     |
 | `-w`, `--whole-word`  | match whole words: `ban` skips `banwords` | off             |
@@ -77,7 +77,7 @@ setup banwords with a TOML's conf. You need to mark banwords part using `[tool.b
 
 | marker    | usage                                              | example                                                 |
 | :-------- | :------------------------------------------------: | ------------------------------------------------------: |
-| wordslist | words to find and match                            | wordslist = ["word1", "word2"]                          |
+| wordslist | words to find and match; a comma inside an item also splits it | wordslist = ["word1", "word2"]               |
 | exclude   | skip paths matching whole folder or file names     | exclude = [".venv", "\_\_pycache__", "uv.lock"]         |
 | gitignore | list files with git, skip what `.gitignore` ignores | gitignore = true                                       |
 | whole_word | match whole words only                            | whole_word = true                                       |

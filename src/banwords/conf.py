@@ -5,6 +5,15 @@ from argparse import Namespace
 from banwords import logger
 
 
+def clean_items(items: str | list[str] | None) -> list[str]:
+    """Items split at commas, trimmed, empties dropped; a string is one item."""
+    if isinstance(items, str):
+        items = [items]
+    return [
+        part.strip() for item in items or [] for part in item.split(",") if part.strip()
+    ]
+
+
 class BanwordsConf:
     """TOML conf merged with CLI args.
 
@@ -16,7 +25,9 @@ class BanwordsConf:
     def __init__(self, conf: dict, args: Namespace):
         # dict.fromkeys: TOML first, then new CLI items, no duplicates, order kept
         self.wordslist: list[str] = list(
-            dict.fromkeys(conf.get("wordslist", []) + (args.wordslist or []))
+            dict.fromkeys(
+                clean_items(conf.get("wordslist")) + clean_items(args.wordslist)
+            )
         )
         if not self.wordslist:
             logger.error("wordslist not found into conf file nor CLI")
