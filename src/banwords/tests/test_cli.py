@@ -93,6 +93,27 @@ class TestGetBanwordsConf:
         args = _parsed_conf(["--conf", str(toml)])
         assert get_banwords_conf(args).wordslist == expected
 
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_conf_exclude
+    @mark.parametrize(
+        ("toml_value", "cli", "expected"),
+        [
+            # TOML first, then new CLI items, no duplicates
+            ('["dist"]', ["-ex", "build", "dist"], ["dist", "build"]),
+            # commas also separate items, spaces around them are trimmed
+            ("[]", ["-ex", "dist, build"], ["dist", "build"]),
+            ("[]", ["-ex", "dist,", "build"], ["dist", "build"]),
+            # empty items are dropped
+            ("[]", ["-ex", "", " , "], []),
+            # a TOML string is one item, not a crash
+            ('"dist, build"', [], ["dist", "build"]),
+        ],
+    )
+    def test_conf_exclude(self, tmp_path, toml_value, cli, expected) -> None:
+        toml = tmp_path / "banwords.toml"
+        toml.write_text(f'[tool.banwords]\nwordslist = ["w"]\nexclude = {toml_value}\n')
+        args = _parsed_conf(["--conf", str(toml), *cli])
+        assert get_banwords_conf(args).exclude == expected
+
     # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_auto_search
     @mark.parametrize(
         ("files", "expected"),

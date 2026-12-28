@@ -33,7 +33,7 @@ class BanwordsConf:
             logger.error("wordslist not found into conf file nor CLI")
 
         self.exclude: list[str] = list(
-            dict.fromkeys(conf.get("exclude", []) + (args.exclude or []))
+            dict.fromkeys(clean_items(conf.get("exclude")) + clean_items(args.exclude))
         )
         self.gitignore: bool = args.gitignore or conf.get("gitignore", False)
         self.whole_word: bool = args.whole_word or conf.get("whole_word", False)
