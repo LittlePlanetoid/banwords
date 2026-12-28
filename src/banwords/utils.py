@@ -1,7 +1,7 @@
 """Conf loading, file listing, file reading and match colouring."""
 
 from banwords import logger
-from banwords.conf import BanwordsConf
+from banwords.conf import BanwordsConf, clean_items
 
 import tomllib
 import os
@@ -44,7 +44,8 @@ def get_banwords_conf(args: Namespace) -> BanwordsConf:
         # a conf asked for explicitly must exist; without one, CLI args may suffice
         logger.error(msg)
         sys.exit(2)
-    logger.warning(msg)
+    # words from -wl make a conf optional: only say so with -l DEBUG (#84)
+    (logger.debug if clean_items(args.wordslist) else logger.warning)(msg)
     return BanwordsConf(conf={}, args=args)
 
 
