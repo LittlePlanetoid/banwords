@@ -3,6 +3,7 @@
 ### 🐛 Bug Fixes
 
 - Word lists are cleaned up: a comma also separates words (`-wl "TODO, fixme"`), spaces around each word are trimmed and empty words are dropped, so a list with no word left exits 2 instead of passing; a TOML `wordslist = "TODO"` string counts as one item instead of crashing (#80)
+- Exclude lists get the same cleanup: `-ex "dist, build"` skips `dist` and `build`, empty items are dropped, and a TOML `exclude = "dist"` string counts as one item instead of crashing (#81)
 
 ## [0.5.1] - 2026-12-22
 
