@@ -64,12 +64,33 @@ class TestGetBanwordsConf:
                 ["--wordslist", "word_cli_1", "word_cli_2", "word_cli_toml_1"],
                 [*TOML_WORDSLIST, "word_cli_1", "word_cli_2"],
             ),
+            # commas also separate words, spaces around them are trimmed
+            (["-wl", "a, b"], [*TOML_WORDSLIST, "a", "b"]),
+            (["-wl", "a,b"], [*TOML_WORDSLIST, "a", "b"]),
+            (["-wl", "a,", "b"], [*TOML_WORDSLIST, "a", "b"]),
+            (["-wl", "foo bar"], [*TOML_WORDSLIST, "foo bar"]),
+            (["-wl", "", " , "], TOML_WORDSLIST),
         ],
     )
     def test_conf_wordslist(self, tmp_path, cli, expected) -> None:
         toml = tmp_path / "pyproject.toml"
         toml.write_text(f"[tool.banwords]\nwordslist = {TOML_WORDSLIST}\n")
         args = _parsed_conf(["--conf", str(toml), *cli])
+        assert get_banwords_conf(args).wordslist == expected
+
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_conf_wordslist_cleaned
+    @mark.parametrize(
+        ("toml_value", "expected"),
+        [
+            ('"a, b"', ["a", "b"]),
+            ('[" a ", "b,c", ""]', ["a", "b", "c"]),
+            ('[",", " "]', []),
+        ],
+    )
+    def test_conf_wordslist_cleaned(self, tmp_path, toml_value, expected) -> None:
+        toml = tmp_path / "banwords.toml"
+        toml.write_text(f"[tool.banwords]\nwordslist = {toml_value}\n")
+        args = _parsed_conf(["--conf", str(toml)])
         assert get_banwords_conf(args).wordslist == expected
 
     # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_auto_search
