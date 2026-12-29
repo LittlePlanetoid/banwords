@@ -139,3 +139,34 @@ class TestGetBanwordsConf:
         with raises(SystemExit) as exit_info:
             get_banwords_conf(_parsed_conf(["--conf", str(tmp_path / "nope.toml")]))
         assert exit_info.value.code == 2
+
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_no_conf_warning
+    @mark.parametrize(
+        ("cli", "warned"),
+        [
+            # words from -wl make a conf optional: no warning (#84)
+            (["-wl", "TODO"], False),
+            # no words at all: the warning stays
+            ([], True),
+            # words that clean to nothing count as no words
+            (["-wl", ""], True),
+        ],
+    )
+    def test_no_conf_warning(self, tmp_path, monkeypatch, caplog, cli, warned) -> None:
+        monkeypatch.chdir(tmp_path)
+        get_banwords_conf(_parsed_conf(cli))
+        warnings = [r.message for r in caplog.records if r.levelname == "WARNING"]
+        assert any("no [tool.banwords]" in m for m in warnings) == warned
+        # without a conf, the exclude warning never shows: only with -l DEBUG (#84)
+        assert not any("no exclude" in m for m in warnings)
+
+    # NOTE: uv run pytest src/banwords/tests/test_cli.py::TestGetBanwordsConf::test_conf_without_exclude_warns
+    def test_conf_without_exclude_warns(self, tmp_path, monkeypatch, caplog) -> None:
+        # a conf that exists but has no exclude keeps the warning (#84)
+        (tmp_path / "pyproject.toml").write_text(
+            '[tool.banwords]\nwordslist = ["TODO"]\n'
+        )
+        monkeypatch.chdir(tmp_path)
+        get_banwords_conf(_parsed_conf([]))
+        warnings = [r.message for r in caplog.records if r.levelname == "WARNING"]
+        assert any("no exclude" in m for m in warnings)

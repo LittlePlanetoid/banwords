@@ -19,7 +19,8 @@ class BanwordsConf:
 
     Lists hold the TOML items, then new CLI ones; a flag is on if either sets it.
 
-    Logs an error when no word is found and a warning when no exclude is.
+    Logs an error when no word is found and a warning when no exclude is
+    (debug when there is no conf).
     """
 
     def __init__(self, conf: dict, args: Namespace):
@@ -40,4 +41,7 @@ class BanwordsConf:
         self.ignore_case: bool = args.ignore_case or conf.get("ignore_case", False)
 
         if not self.exclude:
-            logger.warning("no exclude found into conf file nor CLI")
+            # no conf at all is already reported by get_banwords_conf: only say so with -l DEBUG (#84)
+            (logger.debug if not conf else logger.warning)(
+                "no exclude found into conf file nor CLI"
+            )
