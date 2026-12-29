@@ -4,7 +4,7 @@
 
 - Word lists are cleaned up: a comma also separates words (`-wl "TODO, fixme"`), spaces around each word are trimmed and empty words are dropped, so a list with no word left exits 2 instead of passing; a TOML `wordslist = "TODO"` string counts as one item instead of crashing (#80)
 - Exclude lists get the same cleanup: `-ex "dist, build"` skips `dist` and `build`, empty items are dropped, and a TOML `exclude = "dist"` string counts as one item instead of crashing (#81)
-- The "no [tool.banwords] found" warning no longer shows when words are given with `-wl`: a conf is optional then, and the message moves to `-l DEBUG`; without words the warning stays (#84)
+- The "no [tool.banwords] found" warning no longer shows when words are given with `-wl`: a conf is optional then, and the message moves to `-l DEBUG`; without words the warning stays. With no conf found, "no exclude found" also moves to `-l DEBUG`; a conf without exclude still warns (#84)
 
 ## [0.5.1] - 2026-12-22
 
